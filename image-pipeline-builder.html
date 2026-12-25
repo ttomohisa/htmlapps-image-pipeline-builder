@@ -246,11 +246,47 @@
         white-space: normal;
       }
     }
+
+    /* Browser Kitty • application information, offline in this file */
+    [data-bk-footer],[data-bk-about]{--bk-rule:var(--line,#d8e0dc);--bk-accent:var(--accent,#096652);--bk-sub:var(--muted,#52635f)}
+    html[lang^="en"] [data-bk-ja],html:not([lang^="en"]) [data-bk-en]{display:none!important}
+    [data-bk-footer]{display:block;margin:24px auto 0;padding-top:0;color:var(--bk-sub);background:transparent;border:0;font-size:12px;font-weight:400;line-height:1.55;text-align:left}
+    [data-bk-footer] .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:auto;padding:8px 0 16px;border-top:1px solid var(--bk-rule)}
+    [data-bk-footer] .footer-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+    [data-bk-footer] a.footer-link{display:inline-flex;align-items:center;gap:8px;min-height:36px;color:inherit;font-weight:500;text-decoration:none}
+    [data-bk-footer] .footer-link svg{width:16px;height:16px}
+    [data-bk-footer] a:hover,[data-bk-about] a:hover{text-decoration:underline}
+    [data-bk-panel="help"] [data-bk-about]{display:block;min-width:0;max-width:100%;margin:24px 0 0;padding:0;border:0;border-block:1px solid var(--bk-rule);border-radius:0;background:transparent;overflow-wrap:anywhere;text-align:left;line-height:1.6;font-size:14px}
+    [data-bk-about] summary,[data-bk-about] button[data-bk-copy]{min-height:44px;padding:8px 0;box-sizing:border-box;color:var(--bk-accent);cursor:pointer;font-size:13px;font-weight:600;line-height:1.6}
+    [data-bk-about]>summary{display:flex;align-items:center;gap:8px;min-height:48px;font-size:14px;list-style:none}
+    [data-bk-about]>summary::-webkit-details-marker{display:none}
+    [data-bk-about]>summary .about-icon{flex:none;width:20px;height:20px}
+    [data-bk-about]>summary .about-chevron{flex:none;width:18px;height:18px;margin-left:auto}
+    [data-bk-about][open]>summary .about-chevron{transform:rotate(180deg)}
+    [data-bk-about] details{padding:0;margin:0;border:0;border-top:1px solid var(--bk-rule);border-radius:0;background:transparent}
+    [data-bk-about] .bk-rights details{margin-left:8px}
+    [data-bk-about] .about-list{margin:0;padding:0}
+    [data-bk-about] .about-row{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 8px;padding:8px 0;border:0;border-top:1px solid var(--bk-rule)}
+    [data-bk-about] .about-row dt{font-size:12px;color:var(--bk-sub);font-weight:400}
+    [data-bk-about] .about-row dd{min-width:0;margin:0 0 0 auto;text-align:right;font-weight:500;font-size:13px;font-variant-numeric:tabular-nums}
+    [data-bk-about] .bk-credit,[data-bk-about] .bk-source{font-size:12px;line-height:1.65;color:var(--bk-sub);margin:8px 0;overflow-wrap:anywhere}
+    [data-bk-about] .bk-source a{display:block;color:var(--bk-accent);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;word-break:break-word}
+    [data-bk-about] pre,[data-bk-about] pre.license-text{display:block;max-width:100%;max-height:none;margin:0 0 16px;padding:0;overflow:visible;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.65;color:inherit;background:transparent;text-align:left}
+    [data-bk-about] .bk-actions{padding:0 0 8px}
+    [data-bk-about] button[data-bk-copy]{display:inline-flex;align-items:center;gap:8px;margin:0;background:none;box-shadow:none;border:0;text-align:left;width:auto}
+    [data-bk-about] [role=status]{display:block;color:var(--bk-sub);font-size:13px}
+    [data-bk-about] [data-bk-select]{box-sizing:border-box;width:100%;font-size:14px;line-height:1.5;resize:vertical;padding:8px}
+    [data-bk-about] [hidden],[data-bk-footer] [hidden]{display:none!important}
+    [data-bk-about] :focus-visible,[data-bk-footer] a:focus-visible{outline:2px solid var(--bk-accent);outline-offset:-2px}
+    @media(max-width:820px){[data-bk-footer]{display:none!important}}
+    [data-bk-panel="help"] .dialog-body,[data-bk-panel="help"] .help-body{flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+    [data-bk-panel="help"] [data-bk-about] pre{tab-size:2}
+    @media(max-width:820px){.local-badge,.local-processing-badge,.app-overview .privacy-chip,#localBadge,[data-i18n=localBadge]{display:none!important}}
   </style>
 </head>
 <body class="mobile-page-flow">
   <header class="app-header"><div class="header-inner">
-    <div class="brand"><span class="brand-mark"><img id="appBrandIcon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIuNDY4NzUgMi40Njg3NSA1OS4wNjI1IDU5LjA2MjUiIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+PHJlY3QgeD0iMi41IiB5PSIyLjUiIHdpZHRoPSI1OSIgaGVpZ2h0PSI1OSIgcng9IjE0Ljc1IiBmaWxsPSIjMTY2MjRmIi8+PGcgZmlsbD0iI2ZkZmRmZCI+PHBhdGggZD0iTTE3IDM3VjE0LjJjMC0yLjIgMS40LTMuNCAzLjUtMy40SDM2djcuNmMwIDIuMiAxLjIgMy40IDMuNCAzLjRINDdWMzdoLTIuMmMtMi4xIDAtMy4zIDEuMi0zLjMgMy4yaC0zLjJjMC0yLTEuMi0zLjItMy4zLTMuMmgtNi4xYy0yLjEgMC0zLjMgMS4yLTMuMyAzLjJoLTMuMWMwLTItMS4yLTMuMi0zLjMtMy4ySDE3WiIvPjxwYXRoIGQ9Ik0zOCAxMC44Yy41IDAgLjcuMiAxLjEuNmw3LjcgOC41SDQwYy0xLjUgMC0yLS41LTItMnYtNy4xWiIvPjxyZWN0IHg9IjEwLjMiIHk9IjM4LjMiIHdpZHRoPSIxMC45IiBoZWlnaHQ9IjExLjMiIHJ4PSIxLjgiLz48cmVjdCB4PSIyNi45IiB5PSIzOC4zIiB3aWR0aD0iMTAuMiIgaGVpZ2h0PSIxMS4zIiByeD0iMS44Ii8+PHJlY3QgeD0iNDIuNyIgeT0iMzguMyIgd2lkdGg9IjEwLjkiIGhlaWdodD0iMTEuMyIgcng9IjEuOCIvPjxyZWN0IHg9IjUuNiIgeT0iNDIuMSIgd2lkdGg9IjQuOCIgaGVpZ2h0PSI0IiByeD0iMS4xIi8+PHJlY3QgeD0iNTMuNSIgeT0iNDIuMSIgd2lkdGg9IjQuOSIgaGVpZ2h0PSI0IiByeD0iMS4xIi8+PHBhdGggZD0iTTIwLjkgNDMuMWgzdi0xYzAtLjQuNC0uNi43LS4zbDEuNyAxLjhjLjMuMy4zLjYgMCAuOWwtMS43IDEuOGMtLjMuMy0uNy4xLS43LS4zdi0xaC0zdi0xLjlabTE2IDBoM3YtMWMwLS40LjQtLjYuNy0uM2wxLjcgMS44Yy4zLjMuMy42IDAgLjlsLTEuNyAxLjhjLS4zLjMtLjcuMS0uNy0uM3YtMWgtM3YtMS45WiIvPjwvZz48ZyBmaWxsPSIjMTY2MjRmIj48cmVjdCB4PSIyMC44IiB5PSIyNC42IiB3aWR0aD0iMjMuMyIgaGVpZ2h0PSI5LjUiIHJ4PSIxLjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE2NjI0ZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzOS44IiBjeT0iMjcuNSIgcj0iMS40NSIvPjxwYXRoIGQ9Im0yMi41IDMyLjQgNC44LTQuOCAzLjQgMy40IDIuNC0yLjQgNC4yIDQuMkgyMi45Yy0uNSAwLS43LS4xLS40LS40WiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1Ljc1IDQ0LjA1KSI+PHJlY3QgeD0iLS43IiB5PSItNCIgd2lkdGg9IjEuNCIgaGVpZ2h0PSIyIiByeD0iLjQ1Ii8+PHJlY3QgeD0iLS43IiB5PSIyIiB3aWR0aD0iMS40IiBoZWlnaHQ9IjIiIHJ4PSIuNDUiLz48cmVjdCB4PSItNCIgeT0iLS43IiB3aWR0aD0iMiIgaGVpZ2h0PSIxLjQiIHJ4PSIuNDUiLz48cmVjdCB4PSIyIiB5PSItLjciIHdpZHRoPSIyIiBoZWlnaHQ9IjEuNCIgcng9Ii40NSIvPjxyZWN0IHg9Ii0uNyIgeT0iLTQiIHdpZHRoPSIxLjQiIGhlaWdodD0iMiIgcng9Ii40NSIgdHJhbnNmb3JtPSJyb3RhdGUoNDUpIi8+PHJlY3QgeD0iLS43IiB5PSItNCIgd2lkdGg9IjEuNCIgaGVpZ2h0PSIyIiByeD0iLjQ1IiB0cmFuc2Zvcm09InJvdGF0ZSgzMTUpIi8+PHJlY3QgeD0iLS43IiB5PSItNCIgd2lkdGg9IjEuNCIgaGVpZ2h0PSIyIiByeD0iLjQ1IiB0cmFuc2Zvcm09InJvdGF0ZSgxMzUpIi8+PHJlY3QgeD0iLS43IiB5PSItNCIgd2lkdGg9IjEuNCIgaGVpZ2h0PSIyIiByeD0iLjQ1IiB0cmFuc2Zvcm09InJvdGF0ZSgyMjUpIi8+PGNpcmNsZSByPSIzLjA1Ii8+PGNpcmNsZSByPSIxLjU1IiBmaWxsPSIjZmRmZGZkIi8+PC9nPjxyZWN0IHg9IjI4LjQ1IiB5PSI0MC44IiB3aWR0aD0iNy4xNSIgaGVpZ2h0PSIxLjU1IiByeD0iLjgiLz48cmVjdCB4PSIyOC40NSIgeT0iNDMuMTUiIHdpZHRoPSI3LjE1IiBoZWlnaHQ9IjEuNTUiIHJ4PSIuOCIvPjxyZWN0IHg9IjI4LjQ1IiB5PSI0NS41IiB3aWR0aD0iNy4xNSIgaGVpZ2h0PSIxLjU1IiByeD0iLjgiLz48cGF0aCBkPSJNNDUuNTUgNDQuNTUgNDcuMiA0Ni4zIDUxLjA1IDQyLjM1IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNjYyNGYiIHN0cm9rZS13aWR0aD0iMS45IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PC9zdmc+" alt=""></span><div class="brand-copy"><p class="brand-name">Image Pipeline Builder <span class="version-badge" id="versionBadge">v1.0.3</span></p><p class="brand-meta" data-i18n="brandMeta">画像処理の手順をノードで組み立てて保存</p></div></div>
+    <div class="brand"><span class="brand-mark"><img id="appBrandIcon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjIuNDY4NzUgMi40Njg3NSA1OS4wNjI1IDU5LjA2MjUiIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+PHJlY3QgeD0iMi41IiB5PSIyLjUiIHdpZHRoPSI1OSIgaGVpZ2h0PSI1OSIgcng9IjE0Ljc1IiBmaWxsPSIjMTY2MjRmIi8+PGcgZmlsbD0iI2ZkZmRmZCI+PHBhdGggZD0iTTE3IDM3VjE0LjJjMC0yLjIgMS40LTMuNCAzLjUtMy40SDM2djcuNmMwIDIuMiAxLjIgMy40IDMuNCAzLjRINDdWMzdoLTIuMmMtMi4xIDAtMy4zIDEuMi0zLjMgMy4yaC0zLjJjMC0yLTEuMi0zLjItMy4zLTMuMmgtNi4xYy0yLjEgMC0zLjMgMS4yLTMuMyAzLjJoLTMuMWMwLTItMS4yLTMuMi0zLjMtMy4ySDE3WiIvPjxwYXRoIGQ9Ik0zOCAxMC44Yy41IDAgLjcuMiAxLjEuNmw3LjcgOC41SDQwYy0xLjUgMC0yLS41LTItMnYtNy4xWiIvPjxyZWN0IHg9IjEwLjMiIHk9IjM4LjMiIHdpZHRoPSIxMC45IiBoZWlnaHQ9IjExLjMiIHJ4PSIxLjgiLz48cmVjdCB4PSIyNi45IiB5PSIzOC4zIiB3aWR0aD0iMTAuMiIgaGVpZ2h0PSIxMS4zIiByeD0iMS44Ii8+PHJlY3QgeD0iNDIuNyIgeT0iMzguMyIgd2lkdGg9IjEwLjkiIGhlaWdodD0iMTEuMyIgcng9IjEuOCIvPjxyZWN0IHg9IjUuNiIgeT0iNDIuMSIgd2lkdGg9IjQuOCIgaGVpZ2h0PSI0IiByeD0iMS4xIi8+PHJlY3QgeD0iNTMuNSIgeT0iNDIuMSIgd2lkdGg9IjQuOSIgaGVpZ2h0PSI0IiByeD0iMS4xIi8+PHBhdGggZD0iTTIwLjkgNDMuMWgzdi0xYzAtLjQuNC0uNi43LS4zbDEuNyAxLjhjLjMuMy4zLjYgMCAuOWwtMS43IDEuOGMtLjMuMy0uNy4xLS43LS4zdi0xaC0zdi0xLjlabTE2IDBoM3YtMWMwLS40LjQtLjYuNy0uM2wxLjcgMS44Yy4zLjMuMy42IDAgLjlsLTEuNyAxLjhjLS4zLjMtLjcuMS0uNy0uM3YtMWgtM3YtMS45WiIvPjwvZz48ZyBmaWxsPSIjMTY2MjRmIj48cmVjdCB4PSIyMC44IiB5PSIyNC42IiB3aWR0aD0iMjMuMyIgaGVpZ2h0PSI5LjUiIHJ4PSIxLjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE2NjI0ZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48Y2lyY2xlIGN4PSIzOS44IiBjeT0iMjcuNSIgcj0iMS40NSIvPjxwYXRoIGQ9Im0yMi41IDMyLjQgNC44LTQuOCAzLjQgMy40IDIuNC0yLjQgNC4yIDQuMkgyMi45Yy0uNSAwLS43LS4xLS40LS40WiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1Ljc1IDQ0LjA1KSI+PHJlY3QgeD0iLS43IiB5PSItNCIgd2lkdGg9IjEuNCIgaGVpZ2h0PSIyIiByeD0iLjQ1Ii8+PHJlY3QgeD0iLS43IiB5PSIyIiB3aWR0aD0iMS40IiBoZWlnaHQ9IjIiIHJ4PSIuNDUiLz48cmVjdCB4PSItNCIgeT0iLS43IiB3aWR0aD0iMiIgaGVpZ2h0PSIxLjQiIHJ4PSIuNDUiLz48cmVjdCB4PSIyIiB5PSItLjciIHdpZHRoPSIyIiBoZWlnaHQ9IjEuNCIgcng9Ii40NSIvPjxyZWN0IHg9Ii0uNyIgeT0iLTQiIHdpZHRoPSIxLjQiIGhlaWdodD0iMiIgcng9Ii40NSIgdHJhbnNmb3JtPSJyb3RhdGUoNDUpIi8+PHJlY3QgeD0iLS43IiB5PSItNCIgd2lkdGg9IjEuNCIgaGVpZ2h0PSIyIiByeD0iLjQ1IiB0cmFuc2Zvcm09InJvdGF0ZSgzMTUpIi8+PHJlY3QgeD0iLS43IiB5PSItNCIgd2lkdGg9IjEuNCIgaGVpZ2h0PSIyIiByeD0iLjQ1IiB0cmFuc2Zvcm09InJvdGF0ZSgxMzUpIi8+PHJlY3QgeD0iLS43IiB5PSItNCIgd2lkdGg9IjEuNCIgaGVpZ2h0PSIyIiByeD0iLjQ1IiB0cmFuc2Zvcm09InJvdGF0ZSgyMjUpIi8+PGNpcmNsZSByPSIzLjA1Ii8+PGNpcmNsZSByPSIxLjU1IiBmaWxsPSIjZmRmZGZkIi8+PC9nPjxyZWN0IHg9IjI4LjQ1IiB5PSI0MC44IiB3aWR0aD0iNy4xNSIgaGVpZ2h0PSIxLjU1IiByeD0iLjgiLz48cmVjdCB4PSIyOC40NSIgeT0iNDMuMTUiIHdpZHRoPSI3LjE1IiBoZWlnaHQ9IjEuNTUiIHJ4PSIuOCIvPjxyZWN0IHg9IjI4LjQ1IiB5PSI0NS41IiB3aWR0aD0iNy4xNSIgaGVpZ2h0PSIxLjU1IiByeD0iLjgiLz48cGF0aCBkPSJNNDUuNTUgNDQuNTUgNDcuMiA0Ni4zIDUxLjA1IDQyLjM1IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNjYyNGYiIHN0cm9rZS13aWR0aD0iMS45IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PC9zdmc+" alt=""></span><div class="brand-copy"><p class="brand-name">Image Pipeline Builder </p><p class="brand-meta" data-i18n="brandMeta">画像処理の手順をノードで組み立てて保存</p></div></div>
     <div class="header-actions" data-bk-actions><button class="language-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え" data-bk-action="language">EN</button><button class="header-icon-button" id="helpButton" type="button" data-i18n-title="help" data-i18n-aria-label="help" title="使い方と注意事項" aria-label="使い方と注意事項" data-bk-action="help" aria-haspopup="dialog" aria-controls="helpDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg></button></div>
   </div></header>
 
@@ -345,7 +381,12 @@
       <div class="batch-result-list" id="batchResultList"><div class="batch-empty" data-i18n="batchNoResults">まだ処理結果はありません。</div></div>
     </section>
   </main>
-  <footer class="app-footer">Image Pipeline Builder · MIT License · <span data-i18n="footer">画像の加工はブラウザー内で完結</span></footer>
+  <footer class="app-footer" data-bk-footer>
+    <div class="footer-inner">
+      <div class="footer-meta"><span>v1.0.3</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div>
+      <a class="footer-link" href="https://github.com/ttomohisa/htmlapps-image-pipeline-builder" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a>
+    </div>
+  </footer>
 
   <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="モバイルナビゲーション" data-i18n-aria-label="mobileNavLabel">
     <button class="mobile-nav-item is-active" type="button" data-mobile-page="flow" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 12h4c3 0 3-6 6-6M11 12c3 0 3 6 6 6"/></svg><span data-i18n="mobileNavFlow">フロー</span></button>
@@ -356,7 +397,56 @@
   <div class="sr-only" id="mobileStatusAnnouncer" role="status" aria-live="polite" aria-atomic="true"></div>
   <div class="toast" id="appToast" role="status" aria-live="polite"><span id="appToastMessage"></span></div>
 
-  <dialog id="helpDialog" aria-labelledby="helpTitle" data-bk-panel="help"><div class="dialog-head"><h2 id="helpTitle" data-i18n="helpTitle">使い方と注意事項</h2><span class="spacer" style="flex:1"></span><button class="dialog-close" id="closeHelpButton" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="dialog-body"><!-- APP:HELP:BEGIN --><h3 data-i18n="helpBasicsTitle">基本操作</h3><ol><li data-i18n="helpStep1">画像を追加します。</li><li data-i18n="helpStep2">Resizeノードを選択し、幅や高さを設定します。</li><li data-i18n="helpStep3">Outputノードで形式と品質を選び、画像を保存します。</li></ol><h3 data-i18n="helpFormatsTitle">対応形式</h3><p data-i18n="helpFormats">入力: JPEG / PNG / WebP。出力: JPEG / PNG / WebP。</p><h3 data-i18n="helpPrivacyTitle">プライバシー</h3><p data-i18n="helpPrivacy">完全ローカル処理です。読み込んだ画像は外部サーバーへ送信しません。</p><h3 data-i18n="helpRecipeTitle">PipelineとRecipeの保存</h3><p data-i18n="helpRecipeBody">Recipe名は重複できません。「更新」と「削除」は確認後に反映され、元に戻せません。保存に失敗した場合は以前のRecipeが残ります。処理は一度に1件ずつ実行し、中止後も完了した結果は保存できます。保存済みRecipeは「Pipeline JSONを書き出す」でファイル名を編集して保存できます。Canvasや画像は変更せず、キャンセル・Esc・背景クリックで閉じられます。JSONの読み込み中にグラフや画像一覧を変更すると、読み込みは取り消されます。画像ファイル本体は含まれません。</p><h3 data-i18n="helpLimitTitle">v1.0.3 の対応範囲</h3><p data-i18n="helpLimit">JPEG / PNG / WebPの画像処理、分岐、途中Preview、複数画像Batch、Recipe、Pipeline JSON、ZIP保存に対応します。画像ファイル自体はRecipeやPipelineへ保存しません。</p><!-- APP:HELP:END --></div></dialog>
+  <dialog id="helpDialog" aria-labelledby="helpTitle" data-bk-panel="help"><div class="dialog-head"><h2 id="helpTitle" data-i18n="helpTitle">使い方と注意事項</h2><span class="spacer" style="flex:1"></span><button class="dialog-close" id="closeHelpButton" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="dialog-body"><!-- APP:HELP:BEGIN --><h3 data-i18n="helpBasicsTitle">基本操作</h3><ol><li data-i18n="helpStep1">画像を追加します。</li><li data-i18n="helpStep2">Resizeノードを選択し、幅や高さを設定します。</li><li data-i18n="helpStep3">Outputノードで形式と品質を選び、画像を保存します。</li></ol><h3 data-i18n="helpFormatsTitle">対応形式</h3><p data-i18n="helpFormats">入力: JPEG / PNG / WebP。出力: JPEG / PNG / WebP。</p><h3 data-i18n="helpPrivacyTitle">プライバシー</h3><p data-i18n="helpPrivacy">完全ローカル処理です。読み込んだ画像は外部サーバーへ送信しません。</p><h3 data-i18n="helpRecipeTitle">PipelineとRecipeの保存</h3><p data-i18n="helpRecipeBody">Recipe名は重複できません。「更新」と「削除」は確認後に反映され、元に戻せません。保存に失敗した場合は以前のRecipeが残ります。処理は一度に1件ずつ実行し、中止後も完了した結果は保存できます。保存済みRecipeは「Pipeline JSONを書き出す」でファイル名を編集して保存できます。Canvasや画像は変更せず、キャンセル・Esc・背景クリックで閉じられます。JSONの読み込み中にグラフや画像一覧を変更すると、読み込みは取り消されます。画像ファイル本体は含まれません。</p><h3 data-i18n="helpLimitTitle">v1.0.3 の対応範囲</h3><p data-i18n="helpLimit">JPEG / PNG / WebPの画像処理、分岐、途中Preview、複数画像Batch、Recipe、Pipeline JSON、ZIP保存に対応します。画像ファイル自体はRecipeやPipelineへ保存しません。</p><!-- APP:HELP:END -->
+      <details class="build-details" data-bk-about>
+        <summary>
+          <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
+          <span data-bk-ja>アプリ情報</span><span data-bk-en>About this app</span>
+          <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <dl class="about-list">
+          <div class="about-row"><dt><span data-bk-ja>バージョン</span><span data-bk-en>Version</span></dt><dd>1.0.3</dd></div>
+          <div class="about-row"><dt><span data-bk-ja>本体ライセンス</span><span data-bk-en>App license</span></dt><dd>MIT License</dd></div>
+          <div class="about-row"><dt><span data-bk-ja>生成日時</span><span data-bk-en>Built</span></dt><dd>2026-12-25 07:54 UTC</dd></div>
+        </dl>
+        <details class="license-details" data-bk-license>
+          <summary><span data-bk-ja>ライセンス全文</span><span data-bk-en>Full license text</span></summary>
+          <pre class="license-text">MIT License
+
+Copyright (c) 2026 ttomohisa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        </details>
+        <div data-bk-info data-name="Image Pipeline Builder" data-version="1.0.3" data-built="2026-12-25 07:54 UTC" data-revision="" data-variant="">
+          <p class="bk-credit">Copyright (c) 2026 ttomohisa</p>
+          <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-image-pipeline-builder" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-image-pipeline-builder</a></div>
+          <div class="bk-actions">
+            <button type="button" data-bk-copy>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>
+              <span data-bk-ja>バージョン情報をコピー</span><span data-bk-en>Copy version info</span>
+            </button>
+            <span role="status" aria-live="polite"></span>
+            <textarea data-bk-select hidden readonly rows="4" aria-label="Version info"></textarea>
+          </div>
+        </div>
+      </details>
+    </div></dialog>
 
   <dialog id="recipeDialog" class="recipe-dialog" aria-labelledby="recipeDialogTitle"><div class="dialog-head"><h2 id="recipeDialogTitle" data-i18n="recipeTitle">Recipeライブラリ</h2><span class="spacer" style="flex:1"></span><button class="dialog-close" id="recipeCloseButton" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="dialog-body"><p class="recipe-lead" data-i18n="recipeLead">よく使うPipelineをこのブラウザーに名前付きで登録し、別の画像へすぐ再利用できます。元画像や生成画像はRecipeに保存しません。</p><div class="recipe-save-row"><label class="field"><span data-i18n="recipeName">Recipe名</span><input class="input" id="recipeNameInput" type="text" maxlength="60" autocomplete="off" data-i18n-placeholder="recipeNamePlaceholder" placeholder="例: ブログ画像仕上げ"></label><button class="btn primary" id="saveRecipeButton" type="button" data-i18n="saveRecipe">現在のPipelineを登録</button></div><div class="recipe-list-head"><h3 data-i18n="savedRecipes">登録済みRecipe</h3><span class="recipe-count" id="recipeCount"></span></div><div class="recipe-list" id="recipeList"></div><p class="recipe-storage-note" data-i18n="recipeStorageNote">Recipeはこのブラウザーに保存します。保存済みRecipeのバックアップには各Recipeの「Pipeline JSONを書き出す」を使います。「Pipeline保存」は現在のCanvasを書き出します。</p></div></dialog>
 
@@ -451,7 +541,7 @@
     (()=>{
       'use strict';
       const APP_CONFIG={"$schema":"./schemas/app-config.schema.json","name":"Image Pipeline Builder","nameJa":"画像処理パイプライン","slug":"image-pipeline-builder","version":"1.0.3","description":"Build reusable image-processing flows and run them locally in your browser.","descriptionJa":"画像処理をつないで、同じ手順をブラウザ内で繰り返し使えるツールです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-image-pipeline-builder"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
-      const BUILD_MANIFEST={"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-24T22:48:38.2778102Z","app":{"name":"Image Pipeline Builder","slug":"image-pipeline-builder","version":"1.0.3"},"dependencies":[]};
+      const BUILD_MANIFEST={"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-25T07:54:02.5987384Z","app":{"name":"Image Pipeline Builder","slug":"image-pipeline-builder","version":"1.0.3"},"dependencies":[]};
       const assetBundle={"schemaVersion":2,"dependencies":{}};
       const assetByteCache=new Map();
       function decodeBase64Bytes(base64){const binary=atob(base64);const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes}
@@ -4412,8 +4502,66 @@ globalThis.ImagePipeline = ImagePipeline;
       window.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&!isTypingTarget(e.target)&&!document.querySelector('dialog[open]')){e.preventDefault();if(!$('#runBatchButton').disabled){if(isMobileLayout())setMobilePage('run',{scroll:false});void runBatch()}}});
 
       const helpDialog=$('#helpDialog');$('#helpButton').addEventListener('click',()=>helpDialog.showModal());$('#closeHelpButton').addEventListener('click',()=>helpDialog.close());helpDialog.addEventListener('click',e=>{const r=helpDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)helpDialog.close()});$('#languageButton').addEventListener('click',()=>{language=language==='ja'?'en':'ja';try{localStorage.setItem('image-pipeline-builder.language',language)}catch{}translator.setLocale(language);setTextTranslations();renderPreviewMode();renderPreviewFileName();renderBatchStateSummary();renderRecipeList();renderQuickRecipes();nodeCanvas.setGraph(graph,{preserveSelection:true});renderSourceList();renderBatchResults();schedulePreview()});
-      $('#versionBadge').textContent=`v${APP_CONFIG.version}`;void lastOutputBlob;void lastOutputName;setTextTranslations();clearBatchResults();renderGraphStatus();renderRecipeList();renderQuickRecipes();const initialSelection=graph.nodes.find(node=>node.id==='node-resize')||graph.nodes.find(node=>node.type!=='images')||graph.nodes[0];if(initialSelection){nodeCanvas.selectNode(initialSelection.id);nodeCanvas.openInspector(initialSelection.id)}if(isMobileLayout())setMobilePage('flow',{scroll:false,announce:false});saveCurrentWorkflowRecovery();requestAnimationFrame(()=>{nodeCanvas.fitView();renderGraphStatus();updateSelection();document.documentElement.dataset.imagePipelineBuilderReady='true';window.__IMAGE_PIPELINE_BUILDER_READY__=true;if(recoveredWorkflowOnStart)AppToast.show(t('workflowRecovered'))});
+      void lastOutputBlob;void lastOutputName;setTextTranslations();clearBatchResults();renderGraphStatus();renderRecipeList();renderQuickRecipes();const initialSelection=graph.nodes.find(node=>node.id==='node-resize')||graph.nodes.find(node=>node.type!=='images')||graph.nodes[0];if(initialSelection){nodeCanvas.selectNode(initialSelection.id);nodeCanvas.openInspector(initialSelection.id)}if(isMobileLayout())setMobilePage('flow',{scroll:false,announce:false});saveCurrentWorkflowRecovery();requestAnimationFrame(()=>{nodeCanvas.fitView();renderGraphStatus();updateSelection();document.documentElement.dataset.imagePipelineBuilderReady='true';window.__IMAGE_PIPELINE_BUILDER_READY__=true;if(recoveredWorkflowOnStart)AppToast.show(t('workflowRecovered'))});
       window.addEventListener('pagehide',()=>{invalidatePipelineImport();closeRecipeExport();batchAbortController?.abort();activeBatchJob=null;batchAbortController=null;setBatchRunning(false);previewFrame?.close?.();previewCache.clear();clearBatchResults();clearTimeout(recoverySaveTimer);saveCurrentWorkflowRecovery()});
+    })();
+  </script>
+  <script data-bk-info-actions>
+    // Only public build metadata belongs on the clipboard.
+    (() => {
+      'use strict';
+      const panel = document.querySelector('[data-bk-panel="help"]');
+      const about = panel.querySelector('[data-bk-about]');
+      const info = about.querySelector('[data-bk-info]');
+      const copy = info.querySelector('[data-bk-copy]');
+      const status = info.querySelector('[role="status"]');
+      const selection = info.querySelector('[data-bk-select]');
+      let action = 0;
+      const japanese = () => document.documentElement.lang.startsWith('ja');
+      function clearFeedback() {
+        action++;
+        selection.hidden = true;
+        selection.value = '';
+        status.textContent = '';
+      }
+      function showBuildTime() {
+        const stamp = about.querySelector('#builtAt, #buildDate, #buildTime, #appBuildUtc, #buildMeta, [data-bk-time]');
+        if (stamp) stamp.textContent = info.dataset.built;
+      }
+      about.addEventListener('toggle', () => {
+        if (about.open) showBuildTime();
+        else clearFeedback();
+      });
+      about.querySelector('summary').addEventListener('click', showBuildTime);
+      function resetAbout() {
+        clearFeedback();
+        about.open = false;
+        about.querySelectorAll('details[open]').forEach(node => { node.open = false; });
+      }
+      panel.addEventListener('close', resetAbout);
+      if (panel.tagName === 'DIV') {
+        new MutationObserver(() => {
+          if (!panel.getClientRects().length) resetAbout();
+        }).observe(panel, {attributes:true, attributeFilter:['hidden','class','style','aria-hidden']});
+      }
+      copy.addEventListener('click', async () => {
+        clearFeedback();
+        const current = action;
+        const {name, version, built, variant, revision} = info.dataset;
+        const text = [name, 'v' + version, built, variant, revision].filter(Boolean).join(' / ');
+        try {
+          await navigator.clipboard.writeText(text);
+          if (action === current) status.textContent = japanese() ? 'コピーしました' : 'Copied';
+        } catch {
+          if (action !== current || !about.open) return;
+          status.textContent = japanese() ? '選択した文字を手動でコピーしてください。' : 'Copy the selected text manually.';
+          selection.setAttribute('aria-label', japanese() ? 'バージョン情報' : 'Version info');
+          selection.value = text;
+          selection.hidden = false;
+          selection.focus();
+          selection.select();
+        }
+      });
     })();
   </script>
 </body>

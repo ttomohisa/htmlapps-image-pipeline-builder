@@ -80,7 +80,7 @@ test('v0.4 copy describes multiple images and no longer claims one-image scope',
 });
 
 test('v0.4 release copy and batch errors are version-consistent and generic', () => {
-  assert.ok(html.includes('<span class="version-badge" id="versionBadge">v1.0.3</span>'));
+  checkAppVersion();
   assert.ok(html.includes('id="dropBody"'));
   assert.ok(html.includes("batchItemFailed:'画像を処理できませんでした。'"));
   assert.ok(html.includes("batchItemFailed:'Could not process the image.'"));
@@ -160,8 +160,8 @@ test('v0.4 runtime evaluates crop rotate flip and canvas nodes', () => {
 });
 
 test('v0.4 release copy and help describe geometry processing', () => {
-  assert.ok(html.includes('<span class="version-badge" id="versionBadge">v1.0.3</span>'));
-  for (const token of ['Crop', 'Rotate', 'Flip', 'Canvas', 'v1.0.3']) assert.ok(html.includes(token), `missing v0.4 copy: ${token}`);
+  checkAppVersion();
+  for (const token of ['Crop', 'Rotate', 'Flip', 'Canvas', 'v<!--BK:VERSION-->']) assert.ok(html.includes(token), `missing v0.4 copy: ${token}`);
 });
 
 
@@ -187,7 +187,7 @@ test('v0.5 preview has explicit loading cached ready and error states', () => {
 });
 
 test('v0.5 release copy identifies intermediate preview scope', () => {
-  assert.ok(html.includes('<span class="version-badge" id="versionBadge">v1.0.3</span>'));
+  checkAppVersion();
   assert.ok(html.includes('Before'));
   assert.ok(html.includes('After'));
   assert.ok(html.includes('v1.0.3'));
@@ -212,7 +212,7 @@ test('v0.6 runtime evaluates all appearance and composition nodes', () => {
 
 test('v0.6 release metadata and copy describe appearance and composition scope', () => {
   assert.equal(config.version, '1.0.3');
-  assert.ok(html.includes('<span class="version-badge" id="versionBadge">v1.0.3</span>'));
+  checkAppVersion();
   for (const token of ['Adjust', 'Grayscale', 'Blur', 'Sharpen', 'Border', 'Rounded Corners', 'Text Watermark']) {
     assert.ok(html.includes(token), `missing v0.6 copy: ${token}`);
   }
@@ -244,13 +244,13 @@ test('v0.7 workflow storage never persists image File objects and uses workflow 
 
 test('v0.7 release metadata and help describe reusable workflows', () => {
   assert.equal(config.version, '1.0.3');
-  assert.ok(html.includes('<span class="version-badge" id="versionBadge">v1.0.3</span>'));
-  for (const token of ['Recipe', 'テンプレート', 'JSON', 'v1.0.3']) assert.ok(html.includes(token), `missing v0.7 copy: ${token}`);
+  checkAppVersion();
+  for (const token of ['Recipe', 'テンプレート', 'JSON', 'v<!--BK:VERSION-->']) assert.ok(html.includes(token), `missing v0.7 copy: ${token}`);
 });
 
 test('v0.8 release metadata identifies the mobile UX and accessibility phase', () => {
   assert.equal(config.version, '1.0.3');
-  assert.ok(html.includes('<span class="version-badge" id="versionBadge">v1.0.3</span>'));
+  checkAppVersion();
   assert.ok(html.includes('v1.0.3'));
 });
 
@@ -406,7 +406,7 @@ test('v1.0.0 desktop canvas can shrink inside the fixed workspace so the status 
 
 test('v1.0.0 stable release metadata is versioned consistently', () => {
   assert.equal(config.version, '1.0.3');
-  assert.ok(html.includes('<span class="version-badge" id="versionBadge">v1.0.3</span>'));
+  checkAppVersion();
   assert.ok(html.includes('v1.0.3'));
 });
 
@@ -432,3 +432,12 @@ test('v1.0.0 releases completed batch output references when results are invalid
 test('v1.0.0 pagehide cleanup releases preview cache and batch output references', () => {
   assert.match(html, /pagehide[\s\S]*previewCache\.clear\(\)[\s\S]*clearBatchResults\(\)/);
 });
+
+function checkAppVersion() {
+    const expected = html.includes('<!--BK:VERSION-->') ? '<!--BK:VERSION-->' : config.version;
+    assert.doesNotMatch(html, /<[^>]*\b(?:class="version(?:-badge)?"|id="versionBadge")/);
+    const footer = html.match(/<footer\b[^>]*data-bk-footer[\s\S]*?<\/footer>/)[0];
+    const about = html.match(/<details [^>]*data-bk-about[^>]*>[\s\S]*?<dd[^>]*>([^<]*(?:<!--BK:VERSION-->)?[^<]*)<\/dd>/);
+    assert.ok(footer.includes('v' + expected));
+    assert.equal(about[1].replace(/^v/, ''), expected);
+  }

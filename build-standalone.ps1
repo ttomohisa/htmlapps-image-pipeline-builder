@@ -332,6 +332,7 @@ $manifest = [ordered]@{
 
 Write-Step "Generating standalone HTML"
 $template = [System.IO.File]::ReadAllText($TemplatePath, [System.Text.Encoding]::UTF8)
+$template = & (Join-Path $Root 'scripts/expand-app-info.ps1') -Template $template -Timestamp $manifest.generatedAtUtc
 $coreSource = [System.IO.File]::ReadAllText($CoreSourcePath, [System.Text.Encoding]::UTF8)
 $coreSource = [regex]::Replace($coreSource, "(?m)^\s*export default (?:globalThis\.)?NodeEditorCore;\s*$", "")
 if ([regex]::IsMatch($coreSource, "(?m)^\s*export\s")) { throw "Node Editor Core browser embed still contains an ES module export statement." }

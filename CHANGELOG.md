@@ -15,6 +15,9 @@ All notable changes to Image Pipeline Builder are documented here.
 
 ## [Unreleased]
 
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ## [1.0.1] - 2026-10-06
 
 - Standardize the header language switch to EN / JA with localized accessible names and tooltips.
