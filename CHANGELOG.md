@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 - 2026-12-26
+
+- Distinguish empty, unreadable, queued and decoded images. Improve file picker focus and localize editor states and announcements.
+
 ## 1.0.3 - 2026-10-11
 
 - Keep the background page stationary while native dialogs are open, including nested Recipe dialogs.
