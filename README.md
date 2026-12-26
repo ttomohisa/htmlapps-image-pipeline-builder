@@ -240,3 +240,7 @@ Licensed under the [MIT License](LICENSE).
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
+
+## v1.0.4
+
+Distinguish empty, unreadable, queued and decoded images. Improve file picker focus and localize editor states and announcements.
