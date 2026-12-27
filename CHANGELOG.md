@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5 - 2026-12-27
+
+- Unconnected nodes survive a reload or JSON round trip. Closing an idle tab no longer overwrites a pipeline saved in another tab. Retry if autosave fails. Each node and control panel has an accessible name.
+
 ## 1.0.4 - 2026-12-26
 
 - Distinguish empty, unreadable, queued and decoded images. Improve file picker focus and localize editor states and announcements.

@@ -534,3 +534,21 @@ test('three output branches still evaluate their shared upstream once', async ()
   assert.equal(calls.filter(id => id === 'resize').length, 1);
   assert.equal(calls.filter(id => id === 'images').length, 1);
 });
+
+test('an unfinished graph round-trips as an editable draft while run validation still reports missing connections', () => {
+  const registry = createImageRegistry(Core);
+  const source = createInitialImageGraph(Core, registry);
+  const draft = ImagePipeline.createWorkflowDocument(Core, source);
+  draft.graph.edges = draft.graph.edges.slice(1);
+  assert.throws(() => ImagePipeline.parseWorkflowDocument(Core, draft, { registry }), /validation/i);
+  const { graph } = ImagePipeline.parseWorkflowDocument(Core, JSON.stringify(draft), { registry, editable: true });
+  assert.deepEqual(graph.nodes, draft.graph.nodes);
+  assert.deepEqual(graph.edges, draft.graph.edges);
+  assert.ok(Core.validateGraph(graph, { registry }).some(error => error.code === 'REQUIRED_TARGET_PORT'));
+  const invalid = structuredClone(draft);
+  invalid.graph.nodes[0].type = 'unknown-test-node';
+  assert.throws(() => ImagePipeline.parseWorkflowDocument(Core, invalid, { registry, editable: true }));
+  const badEdge = structuredClone(draft);
+  badEdge.graph.edges[0].target.nodeId = 'absent-node';
+  assert.throws(() => ImagePipeline.parseWorkflowDocument(Core, badEdge, { registry, editable: true }));
+});

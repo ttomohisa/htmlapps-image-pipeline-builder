@@ -235,3 +235,7 @@ Mobile uses the four task-oriented pages described above rather than stacking th
 ## v1.0.4 — Interaction requirements
 
 Distinguish empty, unreadable, queued and decoded images. Improve file picker focus and localize editor states and announcements.
+
+## v1.0.5 — Interaction requirements
+
+Unconnected nodes survive a reload or JSON round trip. Closing an idle tab no longer overwrites a pipeline saved in another tab. Retry if autosave fails. Each node and control panel has an accessible name.

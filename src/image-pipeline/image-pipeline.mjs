@@ -690,7 +690,19 @@ const ImagePipeline = (() => {
     } else parsed = cloneJson(jsonOrObject);
     const document = migrateWorkflowDocument(parsed, WORKFLOW_FORMAT_VERSION);
     if (!document.graph || document.graph.format !== 'node-editor-core') throw new TypeError('Workflow graph format is invalid.');
-    const graph = Core.deserializeGraph(document.graph, { registry: options.registry || null });
+    const registry = options.registry || null;
+    let graph;
+    if (options.editable && registry) {
+      // A saved edit may be between disconnecting and reconnecting a port.
+      // Require the full schema and all other node and edge checks. Running
+      // the pipeline still requires every mandatory connection.
+      graph = registry.migrateGraph(Core.deserializeGraph(document.graph));
+      const issues = Core.validateGraph(graph, { registry });
+      const incomplete = issue => issue.code === 'REQUIRED_TARGET_PORT' || issue.code === 'REQUIRED_SOURCE_PORT';
+      if (issues.some(issue => !incomplete(issue))) Core.assertValidGraph(graph, { registry });
+    } else {
+      graph = Core.deserializeGraph(document.graph, { registry });
+    }
     return { document, graph };
   }
 
