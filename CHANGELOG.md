@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.7 - 2026-12-28
+
+- New recipes keep entries saved in other tabs. Updates and deletions stop and show the latest list if the selected recipe has changed.
+
 ## 1.0.6 - 2026-12-28
 
 - Keep the connection targets easy to press when zoomed out. Saved steps and node positions stay unchanged.

@@ -49,7 +49,7 @@ function harness() {
     t:(key,params={})=>key+JSON.stringify(params),AppToast:{show:message=>notices.push(message)},
     AppConfirm:{ask:async options=>{confirms.push(options);return ctx.confirmed;}},confirmed:true,
     window:{confirm:()=>ctx.confirmed},
-    localStorage:{setItem(key,value){if(ctx.storageError)throw new Error('QuotaExceededError');writes.push({key,value});},getItem(){return writes.at(-1)?.value||null;}},
+    localStorage:{setItem(key,value){if(ctx.storageError)throw new Error('QuotaExceededError');writes.push({key,value});},getItem(){return writes.at(-1)?.value ?? ctx.initialRecipes;}},
     nodeCanvas:{setInteractive:value=>ctx.interactive=value},runtimeStatusStore:{set(){},clearAll(){}},
     renderBatchStateSummary(){},renderGraphStatus:()=>({valid:true}),renderSourceList(){},focusGraphIssue(){},
     updateBatchProgress(){},renderBatchResults:result=>ctx.rendered=result,
@@ -59,11 +59,12 @@ function harness() {
     async downloadCompletedBatchResult(result){downloads.push(result);return result.entries.some(e=>e.status==='success');},
   };
   vm.createContext(ctx);
-  for(const name of ['invalidatePipelineImport','closeRecipeExport','recipeGraph','recipeFiles','renderRecipeList','renderQuickRecipes','persistSavedWorkflows','persistRecipes','saveRecipe','updateRecipe','deleteRecipe','setBatchRunning','releaseBatchResult','isCurrentBatchJob','runOwnedBatch','runBatch','runQuickRecipe']) {
+  for(const name of ['invalidatePipelineImport','closeRecipeExport','recipeGraph','recipeFiles','renderRecipeList','renderQuickRecipes','loadSavedWorkflowsFromStorage','refreshSavedRecipes','persistSavedWorkflows','persistRecipes','saveRecipe','updateRecipe','deleteRecipe','setBatchRunning','releaseBatchResult','isCurrentBatchJob','runOwnedBatch','runBatch','runQuickRecipe']) {
     const code=source(name);if(code)vm.runInContext(code,ctx);
   }
   const record=(id,name=id)=>Pipeline.createSavedWorkflowRecord({id,name,document:Pipeline.createWorkflowDocument(Core,graph,{appVersion:'1.0.0',name}),updatedAt:'2026-10-01T00:00:00Z'});
   ctx.savedWorkflows=[record('A'),record('B')];
+  ctx.initialRecipes=JSON.stringify(ctx.savedWorkflows);
   for(const id of ['A','B'])ctx.quickRecipeFiles.set(id,[{name:id+'.png',type:'image/png',size:10}]);
   return {ctx,$,controls,notices,writes,held,downloads,confirms,record,byClass};
 }
@@ -140,7 +141,7 @@ for(const action of ['updateRecipe','deleteRecipe']) {
 }
 
 test('30-Recipe limit stays stable after duplicate and failed persistence attempts',()=>{
-  const h=harness();h.ctx.savedWorkflows=Array.from({length:30},(_,i)=>h.record('recipe'+i));const prior=h.ctx.savedWorkflows;
+  const h=harness();h.ctx.savedWorkflows=Array.from({length:30},(_,i)=>h.record('recipe'+i));h.ctx.initialRecipes=JSON.stringify(h.ctx.savedWorkflows);const prior=h.ctx.savedWorkflows;
   h.$('#recipeNameInput').value='New';h.ctx.saveRecipe();assert.equal(h.ctx.savedWorkflows,prior);assert.equal(h.writes.length,0);
   h.$('#recipeNameInput').value=' RECIPE0 ';h.ctx.saveRecipe();assert.equal(h.ctx.savedWorkflows,prior);assert.equal(h.writes.length,0);
 });
@@ -180,7 +181,7 @@ test('clear and next run release completed output references without clearing sa
 });
 
 test('deleting the last Recipe commits an empty collection and hides quick access',async()=>{
-  const h=harness();h.ctx.savedWorkflows=[h.record('A')];await h.ctx.deleteRecipe('A');
+  const h=harness();h.ctx.savedWorkflows=[h.record('A')];h.ctx.initialRecipes=JSON.stringify(h.ctx.savedWorkflows);await h.ctx.deleteRecipe('A');
   assert.equal(h.ctx.savedWorkflows.length,0);assert.equal(h.writes[0].value,'[]');assert.equal(h.$('#quickRecipesSection').hidden,true);
 });
 
@@ -206,4 +207,26 @@ test('pagehide during partial output clears stale result controls before BFCache
   assert.equal(h.$('#saveZipButton').hidden,false);assert.ok(h.$('#batchResultList').children.length>0);
   h.ctx.onPageHide();assert.equal(h.$('#saveZipButton').hidden,true);assert.equal(h.$('#batchResultList').children.length,0);assert.equal(h.ctx.batchResult,null);
   await finish(h,pending,1);assert.equal(h.ctx.batchRunning,false);assert.equal(h.ctx.batchAbortController,null);assert.equal(h.downloads.length,0);assert.equal(h.$('#saveZipButton').hidden,true);
+});
+
+test('a new Recipe preserves independent changes in another tab',()=>{
+  const h=harness();
+  h.ctx.initialRecipes=JSON.stringify([h.record('Other')]);
+  h.$('#recipeNameInput').value='Mine';
+  h.ctx.saveRecipe();
+  assert.deepEqual(JSON.parse(h.writes[0].value).map(item=>item.name),['Mine','Other']);
+});
+
+test('changes to a selected Recipe during confirmation prevent stale writes',async()=>{
+  for(const action of ['deleteRecipe','updateRecipe']){
+    const h=harness();
+    h.ctx.AppConfirm.ask=async()=>{
+      h.ctx.initialRecipes=JSON.stringify([h.record('A','Replaced')]);
+      return true;
+    };
+    await h.ctx[action]('A');
+    assert.equal(h.writes.length,0);
+    assert.equal(h.ctx.savedWorkflows[0].name,'Replaced');
+    assert.match(h.notices.at(-1),/another tab/);
+  }
 });

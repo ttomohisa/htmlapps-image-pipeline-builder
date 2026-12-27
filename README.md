@@ -252,3 +252,7 @@ Unconnected nodes survive a reload or JSON round trip. Closing an idle tab no lo
 ## v1.0.6
 
 Keep the connection targets easy to press when zoomed out. Saved steps and node positions stay unchanged.
+
+## v1.0.7
+
+New recipes keep entries saved in other tabs. Updates and deletions stop and show the latest list if the selected recipe has changed.
