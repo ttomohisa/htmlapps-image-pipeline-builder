@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6 - 2026-12-28
+
+- Keep the connection targets easy to press when zoomed out. Saved steps and node positions stay unchanged.
+
 ## 1.0.5 - 2026-12-27
 
 - Unconnected nodes survive a reload or JSON round trip. Closing an idle tab no longer overwrites a pipeline saved in another tab. Retry if autosave fails. Each node and control panel has an accessible name.

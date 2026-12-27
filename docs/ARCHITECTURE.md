@@ -152,3 +152,7 @@ No third-party runtime dependency is required in v1.0.1. Workflow persistence us
 The desktop three-panel workspace remains the canonical editor layout. At `max-width: 600px`, the Consumer shell presents task-oriented Flow / Images / Node / Run pages using CSS/body state and Consumer-side selection helpers. The Core does not know about these pages.
 
 The node palette becomes a Consumer-owned bottom sheet on mobile. Graph mutations still go through Node Editor Core public APIs. Mobile navigation, safe-area padding, dialog sizing, long-filename handling, keyboard Batch shortcut, and live-region announcements belong to the Consumer shell and do not alter persisted graph content.
+
+## v1.0.6
+
+The app updates the CSS hit area using the viewport zoom. Its center remains the original port position. Graph serialization and the shared editor are unchanged.
