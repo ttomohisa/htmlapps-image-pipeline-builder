@@ -248,3 +248,7 @@ Distinguish empty, unreadable, queued and decoded images. Improve file picker fo
 ## v1.0.5
 
 Unconnected nodes survive a reload or JSON round trip. Closing an idle tab no longer overwrites a pipeline saved in another tab. Retry if autosave fails. Each node and control panel has an accessible name.
+
+## v1.0.6
+
+Keep the connection targets easy to press when zoomed out. Saved steps and node positions stay unchanged.
