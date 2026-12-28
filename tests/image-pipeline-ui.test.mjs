@@ -5,11 +5,11 @@ import fs from 'node:fs';
 const html = fs.readFileSync('src/index.template.html', 'utf8');
 const config = JSON.parse(fs.readFileSync('app.config.json', 'utf8'));
 
-test('app config identifies Image Pipeline Builder v1.0.7', () => {
+test('app config identifies Image Pipeline Builder v1.0.8', () => {
   assert.equal(config.name, 'Image Pipeline Builder');
   assert.equal(config.nameJa, '画像処理パイプライン');
   assert.equal(config.slug, 'image-pipeline-builder');
-  assert.equal(config.version, '1.0.7');
+  assert.equal(config.version, '1.0.8');
   assert.equal(config.build.blockRuntimeNetwork, true);
 });
 
@@ -190,7 +190,7 @@ test('v0.5 release copy identifies intermediate preview scope', () => {
   checkAppVersion();
   assert.ok(html.includes('Before'));
   assert.ok(html.includes('After'));
-  assert.ok(html.includes('v1.0.7'));
+  assert.ok(html.includes('v1.0.8'));
 });
 
 test('v0.6 palette and inspector expose appearance and composition nodes', () => {
@@ -211,7 +211,7 @@ test('v0.6 runtime evaluates all appearance and composition nodes', () => {
 });
 
 test('v0.6 release metadata and copy describe appearance and composition scope', () => {
-  assert.equal(config.version, '1.0.7');
+  assert.equal(config.version, '1.0.8');
   checkAppVersion();
   for (const token of ['Adjust', 'Grayscale', 'Blur', 'Sharpen', 'Border', 'Rounded Corners', 'Text Watermark']) {
     assert.ok(html.includes(token), `missing v0.6 copy: ${token}`);
@@ -243,15 +243,15 @@ test('v0.7 workflow storage never persists image File objects and uses workflow 
 });
 
 test('v0.7 release metadata and help describe reusable workflows', () => {
-  assert.equal(config.version, '1.0.7');
+  assert.equal(config.version, '1.0.8');
   checkAppVersion();
   for (const token of ['Recipe', 'テンプレート', 'JSON', 'v<!--BK:VERSION-->']) assert.ok(html.includes(token), `missing v0.7 copy: ${token}`);
 });
 
 test('v0.8 release metadata identifies the mobile UX and accessibility phase', () => {
-  assert.equal(config.version, '1.0.7');
+  assert.equal(config.version, '1.0.8');
   checkAppVersion();
-  assert.ok(html.includes('v1.0.7'));
+  assert.ok(html.includes('v1.0.8'));
 });
 
 test('v0.8 mobile bottom navigation exposes Flow Images Node and Run pages', () => {
@@ -405,9 +405,9 @@ test('v1.0.0 desktop canvas can shrink inside the fixed workspace so the status 
 });
 
 test('v1.0.0 stable release metadata is versioned consistently', () => {
-  assert.equal(config.version, '1.0.7');
+  assert.equal(config.version, '1.0.8');
   checkAppVersion();
-  assert.ok(html.includes('v1.0.7'));
+  assert.ok(html.includes('v1.0.8'));
 });
 
 test('v1.0.0 preview cache explicitly releases evicted snapshot backing stores', () => {

@@ -16,7 +16,7 @@
 
 - **Name:** Image Pipeline Builder
 - **Japanese:** 画像処理パイプライン
-- **Version:** 1.0.3
+- **Version:** 1.0.8
 - **Repository:** `ttomohisa/htmlapps-image-pipeline-builder`
 - **Purpose:** Connect image-processing steps as a visible graph, reuse the flow, and apply it to multiple local images entirely in the browser.
 
@@ -247,3 +247,7 @@ Keep the connection targets easy to press when zoomed out. Saved steps and node 
 ## v1.0.7 — Interaction requirements
 
 New recipes keep entries saved in other tabs. Updates and deletions stop and show the latest list if the selected recipe has changed.
+
+## v1.0.8 — Interaction requirements
+
+When a touch gesture starts a pending connection, focus its active port without scrolling. Escape cancels it immediately. Preserve keyboard activation, dragging, repeated taps, viewport position and saved graph data. Verify at 320, 390 and 768 CSS pixels.
