@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.8 - 2026-12-28
+
+- Tap a connector to focus it and start a connection. To cancel, tap the same connector again or press Esc.
+
 ## 1.0.7 - 2026-12-28
 
 - New recipes keep entries saved in other tabs. Updates and deletions stop and show the latest list if the selected recipe has changed.

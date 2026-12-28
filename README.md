@@ -256,3 +256,7 @@ Keep the connection targets easy to press when zoomed out. Saved steps and node 
 ## v1.0.7
 
 New recipes keep entries saved in other tabs. Updates and deletions stop and show the latest list if the selected recipe has changed.
+
+## v1.0.8
+
+Tap a connector to focus it and start a connection. To cancel, tap the same connector again or press Esc.

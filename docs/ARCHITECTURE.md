@@ -156,3 +156,7 @@ The node palette becomes a Consumer-owned bottom sheet on mobile. Graph mutation
 ## v1.0.6
 
 The app updates the CSS hit area using the viewport zoom. Its center remains the original port position. Graph serialization and the shared editor are unchanged.
+
+## v1.0.8
+
+The app uses the existing NodeCanvas pending-connection callback to focus the pressed port on a touch start or a change of endpoint. It leaves keyboard focus alone on cancellation, completion and drag gestures. The shared editor and saved graph format stay unchanged.
