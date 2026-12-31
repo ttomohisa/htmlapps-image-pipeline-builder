@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { gunzipSync } from 'node:zlib';
+const config = JSON.parse(fs.readFileSync('app.config.json', 'utf8'));
 const coreSource = fs.readFileSync('src/core/node-editor-core.mjs', 'utf8').replace(/export default NodeEditorCore;?/, '');
 
 function element(source, id) {
@@ -27,11 +28,12 @@ for (const file of ['src/index.template.html', 'dist/index.html', 'dist/index.se
     test(`${file}: ${language} header and zoom labels stay localized`, () => {
       const controls = new Map(['languageButton', 'helpButton', 'zoomOutButton', 'zoomInButton'].map(id => ['#' + id, element(source, id)]));
       const helpButton = controls.get('#helpButton');
+      const helpLimit = { dataset: { i18n: 'helpLimitTitle' }, textContent: '' };
       const badge = { dataset: { i18n: 'localBadge' }, textContent: '' };
-      const document = { documentElement: {}, querySelectorAll: selector => ({ '[data-i18n]': [badge], '[data-i18n-title]': [...controls.values()].filter(el => el.dataset.i18nTitle), '[data-i18n-aria-label]': [...controls.values()].filter(el => el.dataset.i18nAriaLabel) }[selector] || []) };
+      const document = { documentElement: {}, querySelectorAll: selector => ({ '[data-i18n]': [badge, helpLimit], '[data-i18n-title]': [...controls.values()].filter(el => el.dataset.i18nTitle), '[data-i18n-aria-label]': [...controls.values()].filter(el => el.dataset.i18nAriaLabel) }[selector] || []) };
       const state = { sourceItems: [{ id: 'existing' }], batchResult: { name: 'existing.png' }, graph: { nodes: [{ id: 'existing' }] } };
       const before = JSON.stringify(state);
-      const context = vm.createContext({ ...state, language, document, APP_CONFIG: { name: 'Image Pipeline Builder' }, $: id => controls.get(id), nodeCanvas: { setTranslator() {} }, renderInspector() {}, renderGraphStatus() {}, renderRecipeList() {}, renderQuickRecipes() {}, applyPaletteSearch() {} });
+      const context = vm.createContext({ ...state, language, document, APP_CONFIG: config, $: id => controls.get(id), nodeCanvas: { setTranslator() {} }, renderInspector() {}, renderGraphStatus() {}, renderRecipeList() {}, renderQuickRecipes() {}, applyPaletteSearch() {} });
       const start = source.indexOf('const messages={');
       const end = source.indexOf('const AppToast=', start);
       assert.ok(start >= 0 && end > start);
@@ -43,6 +45,7 @@ for (const file of ['src/index.template.html', 'dist/index.html', 'dist/index.se
       assert.equal(languageButton.title, label);
       assert.equal(helpButton.attrs['aria-label'], help);
       assert.equal(helpButton.title, help);
+      assert.equal(helpLimit.textContent, language === 'ja' ? 'v' + config.version + ' の対応範囲' : 'What v' + config.version + ' supports');
       for (const [id, ja, en] of [['zoomOutButton', '縮小', 'Zoom out'], ['zoomInButton', '拡大', 'Zoom in']]) {
         const button = controls.get('#' + id);
         assert.equal(button.attrs['aria-label'], language === 'ja' ? ja : en);

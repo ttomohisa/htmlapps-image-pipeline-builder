@@ -158,11 +158,49 @@ test('canvas placement changes the outer size without scaling the image', () => 
 
 test('output settings normalize format and quality', () => {
   assert.deepEqual(normalizeOutputSettings({ format: 'jpeg', quality: 95, filename: 'photo', folder: 'large/', label: 'Large' }), {
-    format: 'jpeg', quality: 0.95, filename: 'photo', folder: 'large', label: 'Large'
+    format: 'jpeg', quality: 0.95, jpegBackground: '#ffffff', filename: 'photo', folder: 'large', label: 'Large'
   });
   assert.deepEqual(normalizeOutputSettings({ format: 'png', quality: 12, filename: '', folder: '', label: '' }), {
-    format: 'png', quality: 1, filename: '{name}', folder: '', label: 'Output'
+    format: 'png', quality: 1, jpegBackground: '#ffffff', filename: '{name}', folder: '', label: 'Output'
   });
+});
+
+test('JPEG backgrounds normalize and round-trip without changing the Pipeline version', () => {
+  const registry = createImageRegistry(Core);
+  assert.equal(registry.create('output').data.jpegBackground, '#ffffff');
+  const graph = ImagePipeline.createBuiltInWorkflow('social-square', Core, registry);
+  const node = graph.nodes.find(node => node.type === 'output');
+  assert.equal(normalizeOutputSettings(node.data).jpegBackground, '#ffffff');
+  assert.equal(normalizeOutputSettings({ jpegBackground: ' #AaB ' }).jpegBackground, '#aaaabb');
+  assert.equal(normalizeOutputSettings({ jpegBackground: 'transparent' }).jpegBackground, '#ffffff');
+  const before = previewSubgraphSignature(graph, node.id, 'before');
+  const after = previewSubgraphSignature(graph, node.id, 'after');
+  node.data.jpegBackground = '#13579b';
+  assert.equal(previewSubgraphSignature(graph, node.id, 'before'), before);
+  assert.notEqual(previewSubgraphSignature(graph, node.id, 'after'), after);
+  const document = ImagePipeline.createWorkflowDocument(Core, graph);
+  assert.equal(document.formatVersion, 1);
+  const restored = ImagePipeline.parseWorkflowDocument(Core, document, { registry });
+  assert.equal(restored.graph.nodes.find(n => n.id === node.id).data.jpegBackground, '#13579b');
+});
+
+test('missing MIME types use only the first 12 bytes and never trust a file extension', async () => {
+  const png = new File([Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10)], 'no-extension');
+  const jpeg = new File([Uint8Array.of(255, 216, 255, 224)], 'test.jpg');
+  const webp = new File(['RIFF1234WEBP'], 'test.webp');
+  const typed = new File(['damaged'], 'broken.png', { type: 'image/png' });
+  let readRange;
+  const selection = await ImagePipeline.classifyImageFiles([
+    png, new File(['GIF89a'], 'fake.png'), jpeg, new File(['RIFF1234WAVE'], 'wave.webp'),
+    new File(['text'], 'text.jpg'), webp, typed, new File([], 'empty.png', { type: 'image/png' }),
+    new File(['RIFF1234WEBP'], 'unsupported', { type: 'text/plain' }),
+    { type: '', size: 1000000, slice(start, end) {
+      readRange = [start, end];
+      throw new Error('File no longer accessible');
+    } }
+  ]);
+  assert.deepEqual(readRange, [0, 12]);
+  assert.deepEqual(selection, { accepted: [png, jpeg, webp, typed], empty: 1, unsupported: 4, unreadable: 1 });
 });
 
 test('output extensions and filenames follow the chosen format', () => {

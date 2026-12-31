@@ -2,6 +2,7 @@ const ImagePipeline = (() => {
   'use strict';
 
   const OUTPUT_FORMATS = Object.freeze(['jpeg', 'png', 'webp']);
+  const IMAGE_INPUT_TYPES = Object.freeze(['image/jpeg', 'image/png', 'image/webp']);
   const ANCHORS = Object.freeze(['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right']);
   const CROP_RATIOS = Object.freeze({ '1:1': [1, 1], '4:3': [4, 3], '3:2': [3, 2], '16:9': [16, 9], '9:16': [9, 16] });
 
@@ -10,6 +11,31 @@ const ImagePipeline = (() => {
     const number = Number(value);
     if (!Number.isFinite(number) || number <= 0) return fallback;
     return Math.max(1, Math.round(number));
+  }
+
+  // Some file providers omit the MIME type. Check just the header in that
+  // case, leaving the full decode until the image is selected or processed.
+  async function hasImageHeader(file) {
+    const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    const matches = (signature, offset = 0) => signature.every((byte, i) => bytes[offset + i] === byte);
+    return matches([0xff, 0xd8, 0xff]) ||
+      matches([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) ||
+      (matches([0x52, 0x49, 0x46, 0x46]) && matches([0x57, 0x45, 0x42, 0x50], 8)); // RIFF…WEBP
+  }
+
+  async function classifyImageFiles(files) {
+    const selection = { accepted: [], empty: 0, unsupported: 0, unreadable: 0 };
+    for (const file of Array.from(files)) {
+      if (file.size === 0) { selection.empty++; continue; }
+      try {
+        const supported = file.type ? IMAGE_INPUT_TYPES.includes(file.type) : await hasImageHeader(file);
+        if (supported) selection.accepted.push(file);
+        else selection.unsupported++;
+      } catch {
+        selection.unreadable++;
+      }
+    }
+    return selection;
   }
 
   function createImageRegistry(Core) {
@@ -68,7 +94,7 @@ const ImagePipeline = (() => {
       titleKey: 'node.output',
       category: 'output',
       definitionVersion: 1,
-      createDefaultData: () => ({ label: 'Output', format: 'webp', quality: 82, filename: '{name}', folder: '' }),
+      createDefaultData: () => ({ label: 'Output', format: 'webp', quality: 82, jpegBackground: '#ffffff', filename: '{name}', folder: '' }),
       getPorts: () => [{ id: 'in', direction: 'input', dataType: 'image', required: true, maxConnections: 1 }]
     });
     return registry;
@@ -374,7 +400,8 @@ const ImagePipeline = (() => {
     try { folder = normalizeOutputFolder(data.folder || ''); }
     catch { folder = String(data.folder || '').trim().replaceAll('\\', '/'); }
     const label = String(data.label || '').trim() || 'Output';
-    return { format, quality, filename, folder, label };
+    const jpegBackground = normalizeHexColor(data.jpegBackground);
+    return { format, quality, jpegBackground, filename, folder, label };
   }
 
   function validateOutputSettings(data = {}) {
@@ -823,6 +850,8 @@ const ImagePipeline = (() => {
 
   return Object.freeze({
     OUTPUT_FORMATS,
+    IMAGE_INPUT_TYPES,
+    classifyImageFiles,
     createImageRegistry,
     createInitialImageGraph,
     calculateResizeDimensions,

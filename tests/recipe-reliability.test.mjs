@@ -1,20 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import { html, source } from './consumer-source.mjs';
 import vm from 'node:vm';
 import Core from '../src/core/node-editor-core.mjs';
 import Pipeline from '../src/image-pipeline/image-pipeline.mjs';
 
-const html = fs.readFileSync(process.env.IMAGE_PIPELINE_HTML || 'src/index.template.html', 'utf8');
-function source(name) {
-  const match = new RegExp(`^      (?:async )?function ${name}\\(`, 'm').exec(html);
-  if (!match) return '';
-  const next = /\n {6}(?:function |async function |const |let |if\(|\$|window\.|document\.)/.exec(html.slice(match.index + match[0].length));
-  const end = next ? match.index + match[0].length + next.index : undefined;
-  return html.slice(match.index, end).trim();
-}
 class Element {
-  constructor(tag = 'div') { this.tagName=tag; this.children=[]; this.dataset={}; this.disabled=false; this.value=''; this.hidden=false; this.textContent=''; this.className=''; this.attributes={}; this.classList={add(){},remove(){},toggle(){}}; }
+  constructor(tag = 'div') { this.tagName=tag; this.isConnected=true; this.children=[]; this.dataset={}; this.disabled=false; this.value=''; this.hidden=false; this.textContent=''; this.className=''; this.attributes={}; this.classList={add(){},remove(){},toggle(){}}; }
   set textContent(value) { this.text=String(value); this.children=[]; }
   get textContent() { return this.text; }
   set innerHTML(value) { this.markup=String(value); this.children=[]; }
@@ -24,7 +16,9 @@ class Element {
   setAttribute(name,value) { this.attributes[name]=value; }
   addEventListener(name,fn) { this['on'+name]=fn; }
   focus() { this.focused=true; }
+  showModal() { this.open=true; }
   close() { this.open=false; }
+  select() { this.selected=true; }
 }
 function descendants(root) { return root.children.flatMap(child=>[child,...descendants(child)]); }
 function harness() {
@@ -41,14 +35,13 @@ function harness() {
     }
     return [...new Set(found)];
   }};
-  const ctx={Core,Pipeline,registry,graph,AbortController,Set,Map,Date,Blob,console,document,$,
+  const ctx={Core,Pipeline,registry,graph,AbortController,Set,Map,Date,Blob,TextEncoder,console,document,$,
     APP_CONFIG:{version:'1.0.0'}, RECIPE_LIMIT:30,SAVED_WORKFLOWS_STORAGE_KEY:'recipes',
-    pipelineImportGeneration:0,recipeExportSnapshot:null,savedWorkflows:[],quickRecipeFiles:new Map(),batchAbortController:null,activeBatchJob:null,batchResult:null,batchRunning:false,recipeMutationPending:false,
+    pipelineImportGeneration:0,fileReadGeneration:0,pendingExport:null,batchZipFilename:'',savedWorkflows:[],quickRecipeFiles:new Map(),batchAbortController:null,activeBatchJob:null,batchResult:null,batchRunning:false,recipeMutationPending:false,
     sourceItems:[{id:'source',file:{name:'source.png',type:'image/png',size:10}}],
-    supportedTypes:new Set(['image/png']),language:'en',
+    language:'en',
     t:(key,params={})=>key+JSON.stringify(params),AppToast:{show:message=>notices.push(message)},
     AppConfirm:{ask:async options=>{confirms.push(options);return ctx.confirmed;}},confirmed:true,
-    window:{confirm:()=>ctx.confirmed},
     localStorage:{setItem(key,value){if(ctx.storageError)throw new Error('QuotaExceededError');writes.push({key,value});},getItem(){return writes.at(-1)?.value ?? ctx.initialRecipes;}},
     nodeCanvas:{setInteractive:value=>ctx.interactive=value},runtimeStatusStore:{set(){},clearAll(){}},
     renderBatchStateSummary(){},renderGraphStatus:()=>({valid:true}),renderSourceList(){},focusGraphIssue(){},
@@ -59,8 +52,9 @@ function harness() {
     async downloadCompletedBatchResult(result){downloads.push(result);return result.entries.some(e=>e.status==='success');},
   };
   vm.createContext(ctx);
-  for(const name of ['invalidatePipelineImport','closeRecipeExport','recipeGraph','recipeFiles','renderRecipeList','renderQuickRecipes','loadSavedWorkflowsFromStorage','refreshSavedRecipes','persistSavedWorkflows','persistRecipes','saveRecipe','updateRecipe','deleteRecipe','setBatchRunning','releaseBatchResult','isCurrentBatchJob','runOwnedBatch','runBatch','runQuickRecipe']) {
-    const code=source(name);if(code)vm.runInContext(code,ctx);
+  for(const name of ['invalidatePipelineImport','closeExportDialog','openExportDialog','exportFilename','submitExport','outputNodes',
+    'fileSelectionWarnings','renderMobileStatus','recipeGraph','recipeFiles','renderRecipeList','renderQuickRecipes','loadSavedWorkflowsFromStorage','refreshSavedRecipes','persistSavedWorkflows','persistRecipes','saveRecipe','updateRecipe','deleteRecipe','setBatchRunning','releaseBatchResult','isCurrentBatchJob','runOwnedBatch','runBatch','runQuickRecipe']) {
+    vm.runInContext(source(name),ctx);
   }
   const record=(id,name=id)=>Pipeline.createSavedWorkflowRecord({id,name,document:Pipeline.createWorkflowDocument(Core,graph,{appVersion:'1.0.0',name}),updatedAt:'2026-10-01T00:00:00Z'});
   ctx.savedWorkflows=[record('A'),record('B')];
@@ -86,7 +80,7 @@ test('regular launch blocks quick Recipe without replacing Cancel ownership',asy
 
 test('Cancel keeps ownership until completion, retains partial outputs and allows retry',async()=>{
   const h=harness(),{ctx}=h;ctx.quickRecipeFiles.get('A').push({name:'A2.png',type:'image/png',size:10});
-  const first=ctx.runQuickRecipe('A');h.held[0].resolve();await new Promise(resolve=>setImmediate(resolve));
+  await ctx.runQuickRecipe('A');const first=ctx.submitExport();h.held[0].resolve();await new Promise(resolve=>setImmediate(resolve));
   assert.equal(h.held.length,2);ctx.batchAbortController.abort();void ctx.runQuickRecipe('B');assert.equal(h.held.length,2);
   await finish(h,first,1);assert.equal(ctx.batchResult.status,'cancelled');assert.equal(ctx.batchResult.succeeded,1);
   assert.ok(!h.notices.some(x=>x.startsWith('quickRecipePreviewReady')));
@@ -193,7 +187,7 @@ test('pending Update cancellation and stale confirmation preserve the latest Rec
 
 test('Pipeline import that finishes during a run cannot clear that run or its input',async()=>{
   const h=harness();vm.runInContext(source('loadPipelineJson'),h.ctx);let resolve;let replaced=false,cleared=false;
-  h.ctx.applyWorkflowGraph=()=>replaced=true;h.ctx.clearSourcesForRecipe=()=>cleared=true;
+  h.ctx.applyWorkflowGraph=()=>replaced=true;h.ctx.clearSources=()=>cleared=true;
   const pending=h.ctx.loadPipelineJson({text:()=>new Promise(done=>resolve=done)});h.ctx.batchRunning=true;
   resolve(JSON.stringify(h.record('A').document));await pending;assert.equal(replaced,false);assert.equal(cleared,false);assert.equal(h.notices.length,0);
 });
@@ -201,9 +195,9 @@ test('Pipeline import that finishes during a run cannot clear that run or its in
 
 test('pagehide during partial output clears stale result controls before BFCache return',async()=>{
   const h=harness();for(const name of ['formatBytes','successfulOutputs','renderBatchResults','clearBatchResults'])vm.runInContext(source(name),h.ctx);
-  Object.assign(h.ctx,{previewFrame:null,previewCache:{clear(){}},clearTimeout,recoverySaveTimer:0,saveCurrentWorkflowRecovery(){}});
+  Object.assign(h.ctx,{resetPreviewDisplay(){},previewCache:{clear(){}},clearTimeout,recoverySaveTimer:0,saveCurrentWorkflowRecovery(){}});
   const pagehide=html.match(/window.addEventListener\('pagehide',(\(\)=>\{[^\n]*\})\);/)?.[1];assert.ok(pagehide);vm.runInContext('onPageHide='+pagehide,h.ctx);
-  h.ctx.quickRecipeFiles.get('A').push({name:'A2.png',type:'image/png',size:10});const pending=h.ctx.runQuickRecipe('A');h.held[0].resolve();await new Promise(resolve=>setImmediate(resolve));
+  h.ctx.quickRecipeFiles.get('A').push({name:'A2.png',type:'image/png',size:10});await h.ctx.runQuickRecipe('A');const pending=h.ctx.submitExport();h.held[0].resolve();await new Promise(resolve=>setImmediate(resolve));
   assert.equal(h.$('#saveZipButton').hidden,false);assert.ok(h.$('#batchResultList').children.length>0);
   h.ctx.onPageHide();assert.equal(h.$('#saveZipButton').hidden,true);assert.equal(h.$('#batchResultList').children.length,0);assert.equal(h.ctx.batchResult,null);
   await finish(h,pending,1);assert.equal(h.ctx.batchRunning,false);assert.equal(h.ctx.batchAbortController,null);assert.equal(h.downloads.length,0);assert.equal(h.$('#saveZipButton').hidden,true);
@@ -229,4 +223,46 @@ test('changes to a selected Recipe during confirmation prevent stale writes',asy
     assert.equal(h.ctx.savedWorkflows[0].name,'Replaced');
     assert.match(h.notices.at(-1),/another tab/);
   }
+});
+
+test('a quick Recipe with two branches asks before running, then passes the edited ZIP name to its owner',async()=>{
+  const h=harness(),{ctx}=h;
+  const graph=Pipeline.createBuiltInWorkflow('main-thumbnail',Core,ctx.registry);
+  ctx.savedWorkflows[0].document=Pipeline.createWorkflowDocument(Core,graph);
+  const prior=ctx.batchResult={status:'completed',entries:[]};
+  await ctx.runQuickRecipe('A');
+  assert.equal(h.$('#recipeExportFilename').value,'image-pipeline-recipe-output.zip');
+  ctx.closeExportDialog();
+  await ctx.submitExport();
+  assert.equal(h.held.length,0);
+  assert.equal(ctx.batchResult,prior);
+  let filename;
+  ctx.downloadCompletedBatchResult=async(_result,options)=>{filename=options.zipName;return true};
+  await ctx.runQuickRecipe('A');
+  h.$('#recipeExportFilename').value='../branch.zip.ZIP';
+  const run=ctx.submitExport();
+  assert.equal(ctx.batchRunning,true);
+  assert.equal(h.$('#recipeExportDialog').open,false);
+  await finish(h,run);
+  assert.equal(filename,'branch.zip');
+  assert.equal(ctx.batchRunning,false);
+});
+
+test('quick Recipe drops and the picker share filtering and ignore late header reads',async()=>{
+  const h=harness(),{ctx}=h;
+  ctx.renderQuickRecipes();
+  const picker=h.byClass('quick-recipe-picker')[0],input=picker.children[0];
+  assert.equal(input.accept,Pipeline.IMAGE_INPUT_TYPES.join(','));
+  const drop=files=>picker.ondrop({preventDefault(){},dataTransfer:{files}});
+  let resolve;
+  drop([{type:'',size:100,slice:()=>({arrayBuffer:()=>new Promise(done=>resolve=done)})}]);
+  const valid=new File(['RIFF1234WEBP'],'image.webp');
+  input.files=[valid,new File(['text'],'text.png'),new File([],'empty.png')];
+  input.onchange();
+  await new Promise(done=>setImmediate(done));
+  resolve(new TextEncoder().encode('RIFF1234WEBP').buffer);
+  await new Promise(done=>setImmediate(done));
+  assert.deepEqual(ctx.recipeFiles('A'),[valid]);
+  assert.match(h.notices.at(-1),/emptyInput.*unsupportedFile/);
+  assert.ok(h.byClass('quick-recipe-actions')[0].children.every(button=>!button.disabled));
 });
