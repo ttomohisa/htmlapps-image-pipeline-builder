@@ -4,7 +4,7 @@
 
 - Native modal dialogs lock scrolling on both document roots until the final modal closes. Existing floating-workspace and custom mobile-palette behavior remains unchanged.
 - The generic Recipe Update/Delete confirmation stays within the viewport with a non-shrinking header. Only its body, including message and actions, scrolls; preserve safe-area padding, Cancel, Close, Escape, backdrop cancellation, and focus restoration.
-- Preserve ordinary Help/Recipe/export/template shells, browser-native confirmation branches, Core bytes, and image-processing behavior.
+- Preserve ordinary Help/Recipe/export/template shells, Core bytes, and image-processing behavior.
 - Verify JA/EN desktop and short mobile viewports, long Recipe confirmations, nested open/close, background wheels, and source/readable/root/self-extracted parity.
 
 ## v1.0.2 — Icon normalization
@@ -16,7 +16,7 @@
 
 - **Name:** Image Pipeline Builder
 - **Japanese:** 画像処理パイプライン
-- **Version:** 1.0.8
+- **Version:** 1.0.9
 - **Repository:** `ttomohisa/htmlapps-image-pipeline-builder`
 - **Purpose:** Connect image-processing steps as a visible graph, reuse the flow, and apply it to multiple local images entirely in the browser.
 
@@ -48,7 +48,7 @@ Preserved v0.8.x UI/behavior requirements:
 
 - PDF Pipeline Builder-style palette drag placement: desktop users can drag a node from the left palette and drop it at the intended Canvas position; click-to-add remains supported.
 - Preview presentation must preserve the processed image aspect ratio regardless of Preview panel dimensions. The Canvas element itself is fitted to the available stage; it must not be independently stretched in width/height.
-- **Use this Recipe** runs the Recipe and immediately downloads its successful result: one output downloads the image directly; multiple successful outputs download as a ZIP.
+- **Use this Recipe** asks for a ZIP name before a run that can produce multiple outputs. When processing finishes, one successful output downloads directly and multiple successful outputs download together in the named ZIP.
 - Desktop left/right panels use a fixed 640 px editor height with internal scrolling, aligned with Data Pipeline Builder; small-screen layouts remain flexible.
 - **Fit All** uses an inward-fit/frame icon that is visually distinct from the floating workspace expand icon.
 - In the fixed desktop editor, the Canvas viewport must be allowed to shrink while the bottom Flow status row remains non-shrinking and fully visible.
@@ -59,7 +59,7 @@ Preserved v0.8.x UI/behavior requirements:
 - Resize / Crop / Rotate / Flip / Canvas
 - Adjust / Grayscale / Blur / Sharpen / Border / Rounded Corners / Text Watermark
 - representative-image Before / After intermediate Preview with bounded LRU cache and stale-result rejection
-- Output-specific format/quality/name/folder settings
+- Output-specific format, quality, JPEG background color, name and folder settings
 - collision-safe paths and unsafe-folder rejection
 - sequential multi-image Batch with progress, cancellation, partial failure, and successful-result retention
 - local ZIP generation
@@ -95,7 +95,7 @@ At `max-width: 600px`, the app uses a fixed four-tab bottom navigation instead o
 [Flow] [Images] [Node] [Run]
 ```
 
-- **Flow** shows the graph canvas and canvas controls.
+- **Flow** shows the introduction, graph canvas and canvas controls. Hide the introduction on the other three mobile pages.
 - **Images** opens the Images-node inspector and source-image list.
 - **Node** opens the last selected editable node together with its intermediate Preview and settings.
 - **Run** shows Batch execution, progress, results, individual save actions, and ZIP save.
@@ -251,3 +251,13 @@ New recipes keep entries saved in other tabs. Updates and deletions stop and sho
 ## v1.0.8 — Interaction requirements
 
 When a touch gesture starts a pending connection, focus its active port without scrolling. Escape cancels it immediately. Preserve keyboard activation, dragging, repeated taps, viewport position and saved graph data. Verify at 320, 390 and 768 CSS pixels.
+
+## v1.0.9 — Image input, output and editing
+
+- Each JPEG Output composites transparency over its own **JPEG background** before encoding. Default to white (`#ffffff`) for new and existing graphs, including Social square. After Preview and its size use the same composite as selected-image, Batch and Recipe downloads. Before Preview and sibling PNG / WebP outputs retain the original alpha. Keep the version-1 Pipeline envelope.
+- Use the same JPEG, PNG and WebP filter for both file pickers, drops and quick Recipes. When the browser omits the MIME type, check the file signature locally. Reject empty and unsupported files separately. Report the total added to the list, including queued images. Identify unreadable images separately and never report a failed decode as a success.
+- Keep decoding the selected image if the user changes Output settings, tabs or language. Render it with the latest settings. Discard late frames from a superseded or cleared selection.
+- Save Pipeline, saved Recipe export and Save ZIP offer a localized, editable filename. Normalize one `.image-pipeline.json` or `.zip` suffix with the existing filename safety rules. An empty name restores the default. Cancelling, pressing Escape or clicking outside must produce no download and must not start a pending quick Recipe.
+- Confirm Recipe application, template replacement and clearing all images with the shared destructive confirmation dialog. Cancelling preserves work and returns focus to the trigger. A template retains images, while applying a Recipe replaces the image list with its staged files or an empty list.
+- In Help, only the body scrolls. With About and the full license expanded, verify the last action and the close button are both reachable at 1360 × 900 and short 390 px and 320 px widths. Keep the Nodes title on one line at 1360 px and 1050 px.
+- Switching languages updates the latest mobile page or Batch announcement in place without changing focus or issuing a new page change. Verify both directions, including after Batch completion.

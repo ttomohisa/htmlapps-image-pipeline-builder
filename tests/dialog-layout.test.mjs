@@ -42,6 +42,24 @@ function property(html, selector, name) {
   return value;
 }
 for (const [label, html] of artifacts) {
+  test(`${label}: Help keeps its header above a single scrolling body`, () => {
+    assert.equal(property(html, 'dialog[open]', 'display'), 'flex');
+    assert.equal(property(html, 'dialog[open]', 'flex-direction'), 'column');
+    assert.equal(property(html, 'dialog[open]', 'overflow'), 'hidden');
+    assert.equal(property(html, '.dialog-head', 'flex'), '0 0 auto');
+    assert.equal(property(html, '.dialog-body', 'min-height'), '0');
+    assert.equal(property(html, '.dialog-body', 'overflow'), 'auto');
+    assert.equal(property(html, '.dialog-body', 'max-height'), undefined);
+    assert.match(property(html, '.dialog-body', 'padding'), /safe-area-inset-bottom/);
+    assert.notEqual(property(html, 'dialog', 'display'), 'flex');
+  });
+  test(`${label}: palette heading stays intact and the mobile intro is reserved for Flow`, () => {
+    assert.equal(property(html, '.palette-panel .panel-head h2', 'white-space'), 'nowrap');
+    for (const tab of ['images', 'node', 'run']) {
+      assert.equal(property(html, `body.mobile-page-${tab} .page-intro`, 'display'), 'none');
+    }
+    assert.notEqual(property(html, 'body.mobile-page-flow .page-intro', 'display'), 'none');
+  });
   test(`${label}: native modal locks both document roots only while a modal is open`, () => {
     for (const selector of ['html:has(dialog:modal)', 'body:has(dialog:modal)']) {
       assert.equal(property(html, selector, 'overflow'), 'hidden', `${selector} must lock background scrolling`);

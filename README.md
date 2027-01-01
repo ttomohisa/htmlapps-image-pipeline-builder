@@ -8,8 +8,6 @@
 
 A privacy-focused, single-HTML browser app for building reusable image-processing pipelines and running the same flow across multiple JPEG, PNG, and WebP images without uploading selected files to a server.
 
-Modal dialogs keep the page behind them still. In Recipe Update/Delete confirmations, the Close button stays visible while the message and actions scroll inside the dialog.
-
 ## 🚀 Live demo
 
 ### [Open Image Pipeline Builder on GitHub Pages](https://ttomohisa.github.io/htmlapps-image-pipeline-builder/)
@@ -55,15 +53,15 @@ The project has no runtime npm-library dependency in `dependencies.json`; the im
 
 ## Usage
 
-1. Add one or more JPEG, PNG, or WebP images from the **Images** node or the Images page on mobile.
+1. Add JPEG, PNG or WebP files from the **Images** node or the Images tab on mobile. The count includes images waiting to be checked when you select or process them.
 2. Add processing nodes from the left palette. On desktop you can click a node or drag it directly to the desired Canvas position.
 3. Connect ports to define the processing order. One output port can feed multiple branches.
 4. Select a node and use **Before / After** to inspect the representative image at that stage.
-5. Configure each **Output** with its label, JPEG/PNG/WebP format, quality, filename template, and optional ZIP subfolder.
+5. Choose the format, quality, filename template and optional ZIP subfolder for each **Output**. For JPEG, choose a **JPEG background** and check the result in **After**.
 6. Choose **Run pipeline** to process the entire input list. One failed image does not stop the remaining inputs; failures are listed separately.
-7. Save individual output files or use **Save ZIP** to package successful results.
-8. For repeated work, save the current Pipeline as a **Recipe**. A saved Recipe can run directly against newly selected images and automatically download the completed result, or it can be applied back to the Canvas for editing.
-9. Use **Save Pipeline / Open Pipeline** when you want a portable JSON backup. Source images are not included.
+7. Save individual outputs or use **Save ZIP** to name and download an archive of successful results.
+8. Save the Pipeline as a **Recipe** to run it on new images. **Use this Recipe** asks for a ZIP name before a run that can produce several outputs. One successful output downloads as an image. Multiple successful outputs download together in the named ZIP.
+9. Choose **Save Pipeline** to name and save a portable JSON backup. Use **Open Pipeline** to load it again. Source images are excluded.
 
 The default graph starts as `Images → Resize → Output`.
 
@@ -77,7 +75,11 @@ The Template menu provides editable starting points:
 - **Watermarked images** — resize, add a text watermark, and export WebP.
 - **Minimal flow** — `Images → Output` for building from a small base.
 
-Templates are ordinary graphs after loading; every node and connection can be edited.
+Confirming a template replaces the flow, keeps the current images and clears previous results. You can then edit every node and connection.
+
+### Naming backups and archives
+
+You can edit the suggested filename before saving. The app removes unsafe characters, restores a default for an empty name and adds one `.image-pipeline.json` or `.zip` extension. Cancel, press Esc or click outside the dialog to leave without downloading.
 
 ### Filename templates
 
@@ -112,7 +114,7 @@ Recipes and Pipeline JSON intentionally serve different purposes.
 
 - Stored in the current browser's local storage.
 - Designed for quickly reusing a processing flow with different images.
-- Appears as a quick Recipe card above the editor.
+- Appears as a quick Recipe card above the editor. **Apply to Canvas** asks before replacing the flow and results. The selected Recipe images replace the current image list. If you selected none, the list is cleared. Original files stay on your device.
 - Does not store source image files or generated output files.
 - Names must be unique (ignoring surrounding spaces and case). Choose another name to register a copy; **Update** replaces the named Recipe only after confirmation.
 - **Update** and **Delete** cannot be undone. Cancel the confirmation to keep the saved Recipe.
@@ -125,7 +127,7 @@ Recipes and Pipeline JSON intentionally serve different purposes.
 
 - A newer JSON selection or an intervening graph/source edit cancels an older pending import. Late reads cannot overwrite your newer work.
 
-- Downloaded/uploaded explicitly by the user.
+- Saved to a local file or opened from your device.
 - Designed for backup or moving a graph to another browser/device.
 - Stores graph structure and node settings only.
 - Does not store source images, Preview snapshots, Batch output Blobs, or ZIP bytes.
@@ -207,11 +209,11 @@ See [Offline / privacy verification](VERIFY_OFFLINE.md).
 
 ## Limitations
 
-- Input is limited to static JPEG, PNG, and WebP in v1.0.3. Animated GIF/WebP, HEIC/HEIF, TIFF, RAW, SVG, and PSD are not supported as source formats.
-- Output is JPEG, PNG, or WebP. AVIF is not included in v1.0.3.
+- Input in v1.0.9 is limited to still JPEG, PNG and WebP images. When a file picker omits the format, the app checks the file header locally. Animated GIF/WebP, HEIC/HEIF, TIFF, RAW, SVG, and PSD are not supported as source formats.
+- Output formats are JPEG, PNG and WebP. AVIF is unsupported.
 - Crop is batch-oriented and uses ratio/size/anchor settings rather than per-image freehand crop handles.
 - Text Watermark uses system fonts; external web fonts are not loaded.
-- JPEG output flattens transparency against the configured background color.
+- JPEG uses the **JPEG background** set on each Output. It defaults to white (`#ffffff`), including for older Pipelines and the Social square template. PNG and WebP preserve transparency.
 - Original EXIF/GPS metadata is not carried over to newly encoded output files.
 - Embedded ICC profiles are not guaranteed to survive browser decode/encode.
 - Very large images, large batches, many branches, and high-resolution Preview/Output work can consume substantial device memory. Batch processing is intentionally sequential to reduce peak usage.
@@ -221,7 +223,7 @@ See [Offline / privacy verification](VERIFY_OFFLINE.md).
 
 ## Dependencies
 
-There are no third-party npm runtime libraries declared in `dependencies.json` for v1.0.3.
+Image Pipeline Builder v1.0.9 has no third-party npm runtime dependencies. See [`dependencies.json`](dependencies.json).
 
 The application includes the Browser Kitty / ttomohisa Node Editor Core source snapshot under the same repository MIT license. Browser APIs provide image decoding/encoding, Canvas processing, Blob/File handling, and downloads. The ZIP writer is implemented in the project itself.
 
@@ -241,22 +243,26 @@ Licensed under the [MIT License](LICENSE).
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
 
-## v1.0.4
+## v1.0.9
 
-Distinguish empty, unreadable, queued and decoded images. Improve file picker focus and localize editor states and announcements.
+Choose a background for JPEG, name Pipeline backups and ZIP archives, and review changes before replacing the flow or clearing images. In Help, scroll to the end of the license with the Close button still in reach. See the [changelog](CHANGELOG.md) for all releases.
 
-## v1.0.5
+## v1.0.8
 
-Unconnected nodes survive a reload or JSON round trip. Closing an idle tab no longer overwrites a pipeline saved in another tab. Retry if autosave fails. Each node and control panel has an accessible name.
-
-## v1.0.6
-
-Keep the connection targets easy to press when zoomed out. Saved steps and node positions stay unchanged.
+Tap a connector to focus it and start a connection. To cancel, tap the same connector again or press Esc.
 
 ## v1.0.7
 
 New recipes keep entries saved in other tabs. Updates and deletions stop and show the latest list if the selected recipe has changed.
 
-## v1.0.8
+## v1.0.6
 
-Tap a connector to focus it and start a connection. To cancel, tap the same connector again or press Esc.
+Keep the connection targets easy to press when zoomed out. Saved steps and node positions stay unchanged.
+
+## v1.0.5
+
+Unconnected nodes survive a reload or JSON round trip. Closing an idle tab no longer overwrites a pipeline saved in another tab. Retry if autosave fails. Each node and control panel has an accessible name.
+
+## v1.0.4
+
+Distinguish empty, unreadable, queued and decoded images. Improve file picker focus and localize editor states and announcements.

@@ -1,42 +1,47 @@
 # Changelog
 
-## 1.0.8 - 2026-12-28
+All notable changes to Image Pipeline Builder are documented here.
+
+## [1.0.9] - 2027-01-01
+
+- Choose a background color for each JPEG Output. Transparent areas use white by default in Preview and downloads. PNG and WebP keep their transparency.
+- Edit Pipeline JSON and ZIP filenames before saving. Quick Recipes ask for a ZIP name before a run that can produce multiple files.
+- Confirm Recipe and template changes and clearing all images in the app. Cancel to keep the current flow and images.
+- Add JPEG, PNG and WebP files even when the browser omits their type. The added count includes images waiting for a preview. Empty, unsupported and unreadable files have separate messages.
+- Keep the Help close button visible while reading the license and the desktop Nodes heading on one line. On phones, show the introduction only in Flow and update page and batch announcements when switching languages.
+
+## [1.0.8] - 2026-12-28
 
 - Tap a connector to focus it and start a connection. To cancel, tap the same connector again or press Esc.
 
-## 1.0.7 - 2026-12-28
+## [1.0.7] - 2026-12-28
 
 - New recipes keep entries saved in other tabs. Updates and deletions stop and show the latest list if the selected recipe has changed.
 
-## 1.0.6 - 2026-12-28
+## [1.0.6] - 2026-12-28
 
 - Keep the connection targets easy to press when zoomed out. Saved steps and node positions stay unchanged.
 
-## 1.0.5 - 2026-12-27
+## [1.0.5] - 2026-12-27
 
 - Unconnected nodes survive a reload or JSON round trip. Closing an idle tab no longer overwrites a pipeline saved in another tab. Retry if autosave fails. Each node and control panel has an accessible name.
 
-## 1.0.4 - 2026-12-26
+## [1.0.4] - 2026-12-26
 
 - Distinguish empty, unreadable, queued and decoded images. Improve file picker focus and localize editor states and announcements.
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
 
-## 1.0.3 - 2026-10-11
+## [1.0.3] - 2026-10-11
 
 - Keep the background page stationary while native dialogs are open, including nested Recipe dialogs.
 - Keep the generic Recipe Update/Delete confirmation header visible while its message and actions scroll within the bounded dialog.
 - Add source and shipped-artifact dialog regressions to the canonical repository check.
 
-## 1.0.2 - 2026-10-09
+## [1.0.2] - 2026-10-09
 
 - Normalize icon brand color and exact 25% background corner radii without changing artwork.
 - Rebuild matching header, favicon, download alias, and self-extract representations.
-
-All notable changes to Image Pipeline Builder are documented here.
-
-## [Unreleased]
-
-- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
-- Add a version-only copy action with a manual fallback when clipboard access is denied.
 
 ## [1.0.1] - 2026-10-06
 

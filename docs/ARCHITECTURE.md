@@ -62,7 +62,9 @@ Saved Recipes reuse the same graph envelope but are a user-facing browser-local 
 
 Built-in templates are ordinary graph factories in the Consumer module. They return the same editable graph objects as manually created flows, and are immediately passed to NodeCanvas. There is no preset-only execution path.
 
-Recipe-library export parses a saved record into a detached graph, serializes a version-1 envelope into a dialog-owned JSON string, and downloads that snapshot only after the user submits an editable, sanitized filename. It never calls the Canvas apply path or storage writers. Closing the native dialog releases the snapshot and uses native focus restoration; reopening captures the selected Recipe again.
+Pipeline and Recipe exports capture a version-1 JSON snapshot before opening the shared filename dialog. Recipe export parses a detached graph and leaves the editor and browser storage unchanged. ZIP downloads reuse the same dialog and filename safety rules. Closing the dialog discards its request. A ZIP built asynchronously checks that both its request and its batch result are still current before downloading.
+
+The shared AppConfirm dialog handles Recipe and template application, clearing all images, and Recipe updates and deletions. A pending replacement or clear checks the editor revision after confirmation. Recipe application also checks the latest stored record.
 
 The Consumer's `pipelineImportGeneration` owns asynchronous `File.text()` reads. New selections and graph/source mutation boundaries advance the generation. Only the current generation may parse/apply, announce a failure or clean the file input. A successful import clears its own picker before graph/source application invalidates its token. Graph `onChange` covers ordinary edits and Undo/Redo; Batch start and pagehide also invalidate pending imports. This is independent of the existing Batch job owner and leaves Core/image algorithms unchanged.
 
@@ -72,9 +74,11 @@ Pipeline JSON save/open uses the same envelope as current recovery and Recipe re
 
 v0.6+ adds `Adjust`, `Grayscale`, `Blur`, `Sharpen`, `Border`, `Rounded Corners`, and `Text Watermark`. They are evaluated by the same Consumer `createFrameEvaluator()` used by Preview and Batch. Adjust / Grayscale / Blur use Canvas filters; Sharpen applies a local 3×3 pixel convolution; Border / Rounded Corners / Text Watermark use Canvas drawing and clipping. No image-processing branch is added to Node Editor Core.
 
-Text Watermark uses system fonts only. It does not load Google Fonts or another remote font. Rounded Corners intentionally create alpha; JPEG flattening remains an Output concern rather than a Rounded Corners concern.
+Text Watermark uses system fonts only. Rounded Corners and transparent Canvas backgrounds preserve alpha through the graph. At each JPEG Output, `encodeOutputFrame()` fills a temporary canvas with `jpegBackground` and draws the source over it. New and older graphs default to white (`#ffffff`). The encoder uses this canvas for the After snapshot, encoded size and downloads, then releases it. Sibling outputs, Before previews, PNG and WebP retain the original alpha.
 
 ## Preview path
+
+The main picker, fallback picker, drops and Quick Recipes use `classifyImageFiles()`. Empty files are counted separately. If the browser omits a MIME type, the classifier reads up to 12 bytes locally to recognize a JPEG, PNG or WebP signature. Decoding stays lazy. The added count includes queued files and excludes known failures. A replaced source list or new batch invalidates pending reads.
 
 Interactive Preview evaluates only the selected representative source image. The Consumer resolves the selected node boundary according to the current mode:
 
@@ -99,7 +103,7 @@ Preview Canvas
 
 The cache holds display-sized snapshot canvases plus full processing dimensions and optional Output encode-size text; it does not intentionally retain every full-resolution intermediate result. Output After performs a real representative-image encode so size reflects the selected format/quality.
 
-A monotonically increasing generation token is checked after graph evaluation and after Output encoding. Late work from an older source, node, mode, or parameter state is discarded.
+Source decoding and rendering have separate generation counters. Changing settings or language can supersede a render while the same source is still decoding. Selecting a different image or clearing the list invalidates both. Check the render generation again after graph evaluation and Output encoding.
 
 ## Batch and branch path
 
@@ -135,7 +139,7 @@ Output-folder safety is Consumer validation. It is combined with Core graph vali
 
 v0.3 uses a small internal ZIP32 stored-entry writer. It emits local file headers, UTF-8 entry names, central-directory records, and EOCD. Entries are stored rather than deflated; image formats are already compressed, and this avoids adding another runtime dependency or network requirement.
 
-The ZIP is built after processing when the user chooses **Save ZIP**, and the same local writer is also used when a saved Recipe with multiple outputs auto-downloads its completed results. Failed sources are not included; their error rows remain visible.
+**Save ZIP** builds the archive after the user submits its name. A Quick Recipe that can produce multiple files asks for the ZIP name before starting. At completion, a single successful output downloads directly and multiple successful outputs use the named ZIP. Failed sources keep their error rows and are excluded from the archive.
 
 ## Cancellation, partial failure, and release
 
@@ -145,7 +149,7 @@ Cancelling preserves already completed outputs and does not classify the current
 
 `build-standalone.ps1` injects both the unchanged Core source and the Image Pipeline Consumer source into `src/index.template.html`, removes their ESM-only `export default` statements for browser embedding, then applies the standard Browser Kitty standalone checks.
 
-No third-party runtime dependency is required in v1.0.1. Workflow persistence uses browser-local storage and the existing project code only.
+No third-party runtime dependency is required. Workflow persistence uses browser-local storage and the existing project code only.
 
 ## Mobile workspace
 
